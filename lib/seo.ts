@@ -51,11 +51,40 @@ export function getVehicleSeoLocation(vehicle: Pick<Vehicle, "sellerLocationSubu
   return vehicle.sellerLocationSuburb || vehicle.sellerLocationState || "";
 }
 
+export function getVehicleSlug(
+  vehicle: Pick<Vehicle, "id" | "year" | "make" | "model" | "variant">
+) {
+  const parts = [vehicle.year, vehicle.make, vehicle.model, vehicle.variant]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return parts ? `${parts}-${vehicle.id}` : vehicle.id;
+}
+
+export function getVehiclePath(
+  vehicle: Pick<Vehicle, "id" | "year" | "make" | "model" | "variant">
+) {
+  return `/inventory/${getVehicleSlug(vehicle)}`;
+}
+
+export function extractVehicleIdFromSlug(slug: string) {
+  const decoded = decodeURIComponent(slug);
+  const index = decoded.lastIndexOf("-");
+  return index >= 0 ? decoded.slice(index + 1) : decoded;
+}
+
 export function getVehicleSeoTitle(
-  vehicle: Pick<Vehicle, "year" | "make" | "model" | "variant">
+  vehicle: Pick<
+    Vehicle,
+    "year" | "make" | "model" | "variant" | "price" | "sellerLocationSuburb" | "sellerLocationState"
+  >
 ) {
   const baseTitle = [vehicle.year, vehicle.make, vehicle.model, vehicle.variant].filter(Boolean).join(" ");
-  return `${baseTitle} for sale | CarNest`;
+  const location = getVehicleSeoLocation(vehicle) || "Melbourne VIC";
+  const price = vehicle.price ? ` | $${vehicle.price.toLocaleString("en-AU")}` : "";
+  return `${baseTitle} for sale in ${location}${price} | CarNest`;
 }
 
 export function getVehicleSeoDescription(
@@ -68,7 +97,7 @@ export function getVehicleSeoDescription(
     | "bodyType"
     | "fuelType"
     | "transmission"
-    | "mileage"
+    | "mileage"    | "price"
     | "sellerLocationSuburb"
     | "sellerLocationState"
   >
@@ -82,7 +111,8 @@ export function getVehicleSeoDescription(
     vehicle.bodyType,
     vehicle.fuelType,
     vehicle.transmission,
-    `${vehicle.mileage.toLocaleString()} km`
+    `${vehicle.mileage.toLocaleString()} km`,
+    vehicle.price ? `$${vehicle.price.toLocaleString("en-AU")}` : ""
   ]
     .filter(Boolean)
     .join(", ");
