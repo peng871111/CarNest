@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DealerOfferModal } from "@/components/offers/dealer-offer-modal";
 import { Vehicle } from "@/types";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";import { getVehiclePath } from "@/lib/seo";
 import { getPublicVehicleLocation, getVehicleImageCandidates } from "@/lib/permissions";
 import { ListingBadge } from "@/components/vehicles/listing-badge";
 import { ConditionSummaryPreview } from "@/components/vehicles/condition-summary-preview";
@@ -54,7 +54,7 @@ export function VehicleCard({ vehicle, compact = false, showOfferActions = false
   }, [isTouchDevice, photoActionsOpen]);
 
   const imageSrc = candidates[Math.min(imageIndex, candidates.length - 1)];
-  const vehicleHref = `/inventory/${vehicle.id}`;
+  const vehicleHref = getVehiclePath(vehicle);
   const privateOfferHref = `${vehicleHref}?action=offer#take-action-panel`;
 
   if (showOfferActions) {

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Metadata } from "next";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import ReactDOM from "react-dom";
 import { getSellerTrustInfo, listPublishedVehicles } from "@/lib/data";
 import { getPublicVehicleById } from "@/lib/public-vehicle-data-server";
 import { formatCalendarDate, formatCurrency, formatMonthYear, getVehicleDisplayReference } from "@/lib/utils";
 import { getListingLabel, getVehicleDetailImage, getVehicleGallery, getVehicleGalleryThumbnails } from "@/lib/permissions";
-import { buildAbsoluteUrl, getVehicleSeoDescription, getVehicleSeoTitle } from "@/lib/seo";
+import { buildAbsoluteUrl, extractVehicleIdFromSlug, getVehiclePath, getVehicleSeoDescription, getVehicleSeoTitle, getVehicleSlug } from "@/lib/seo";
 import { VehicleViewTracker } from "@/components/analytics/vehicle-view-tracker";
 import { ListingBadge } from "@/components/vehicles/listing-badge";
 import { ListingSummary } from "@/components/vehicles/listing-summary";
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
 
   try {
-    const vehicle = await getPublicVehicleById(id);
+    const vehicle = await getPublicVehicleById(extractVehicleIdFromSlug(id));
     if (!vehicle || vehicle.deleted) {
       return {
         title: "Vehicle for sale",
@@ -44,12 +44,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       },
       description: getVehicleSeoDescription(vehicle),
       alternates: {
-        canonical: buildAbsoluteUrl(`/inventory/${vehicle.id}`)
+        canonical: buildAbsoluteUrl(getVehiclePath(vehicle))
       },
       openGraph: {
         title: getVehicleSeoTitle(vehicle),
         description: getVehicleSeoDescription(vehicle),
-        url: buildAbsoluteUrl(`/inventory/${vehicle.id}`),
+        url: buildAbsoluteUrl(getVehiclePath(vehicle)),
         siteName: "CarNest",
         type: "website",
         images: [
@@ -80,7 +80,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
   let headerStore: Awaited<ReturnType<typeof headers>> | null = null;
 
   try {
-    vehicle = await getPublicVehicleById(id);
+    vehicle = await getPublicVehicleById(extractVehicleIdFromSlug(id));
     headerStore = await headers();
   } catch {
     return (
@@ -110,6 +110,9 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
   }
 
   if (!vehicle || vehicle.deleted || vehicle.status !== "approved" || (vehicle.sellerStatus !== "ACTIVE" && vehicle.sellerStatus !== "UNDER_OFFER")) notFound();
+  if (id !== getVehicleSlug(vehicle)) {
+    permanentRedirect(getVehiclePath(vehicle));
+  }
 
   const sellerTrust = await getSellerTrustInfo(vehicle.ownerUid);
   const vehicleImages = getVehicleGallery(vehicle);
@@ -214,7 +217,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
     color: vehicle.colour,
     bodyType: vehicle.bodyType,
     image: vehicleImages,
-    url: buildAbsoluteUrl(`/inventory/${vehicle.id}`),
+    url: buildAbsoluteUrl(getVehiclePath(vehicle)),
     description: getVehicleSeoDescription(vehicle),
     ...(publicLocation ? { areaServed: publicLocation } : {}),
     offers: {
@@ -222,7 +225,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
       price: vehicle.price,
       priceCurrency: "AUD",
       availability: vehicle.sellerStatus === "UNDER_OFFER" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock",
-      url: buildAbsoluteUrl(`/inventory/${vehicle.id}`)
+      url: buildAbsoluteUrl(getVehiclePath(vehicle))
     }
   };
 
