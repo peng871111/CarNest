@@ -10,6 +10,7 @@ import {
   hasBuyerFacingConditionSummary
 } from "@/lib/vehicle-public-report";
 import type { VehiclePublicReportSummary } from "@/types";
+import { useLang } from "@/lib/use-lang";
 
 function SummaryLine({
   label,
@@ -44,6 +45,7 @@ export function VehicleReportAccess({
   reportSummary?: VehiclePublicReportSummary;
   compact?: boolean;
 }) {
+  const { lang, t } = useLang();
   const router = useRouter();
   const { appUser, loading } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -65,7 +67,7 @@ export function VehicleReportAccess({
       router.push(`/vehicle-report/${vehicleId}`);
     } catch (error) {
       console.error("Condition Summary open failed", error);
-      setErrorMessage("Condition Summary temporarily unavailable. Please try again later.");
+      setErrorMessage(t.reportUnavailable);
     } finally {
       setOpening(false);
     }
@@ -76,7 +78,7 @@ export function VehicleReportAccess({
   }
 
   const updatedLabel = generatedAt
-    ? `Updated ${new Intl.DateTimeFormat("en-AU", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(generatedAt))}`
+    ? `${t.reportUpdated} ${new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : lang === "vi" ? "vi-VN" : "en-AU", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(generatedAt))}`
     : "";
 
   return (
@@ -85,10 +87,10 @@ export function VehicleReportAccess({
         <div className="mt-6 rounded-[28px] border border-[#DDD1C2]/65 bg-[linear-gradient(180deg,#fffdfa_0%,#f6f0e7_100%)] p-5 shadow-[0_18px_40px_rgba(31,24,18,0.06)]">
           <div className="max-w-xl">
             <div className="border-t border-[#E4D9CA]" />
-            <p className="pt-4 text-[11px] uppercase tracking-[0.28em] text-[#B8893F]">CarNest Verified Condition</p>
+            <p className="pt-4 text-[11px] uppercase tracking-[0.28em] text-[#B8893F]">{t.reportKicker}</p>
             <div className="mt-5 space-y-4">
-              <SummaryLine label="Exterior & Body" value={formatBuyerFacingConditionScore(scores.exterior)} compact />
-              <SummaryLine label="Interior Condition" value={formatBuyerFacingConditionScore(scores.interior)} compact />
+              <SummaryLine label={t.reportExterior} value={formatBuyerFacingConditionScore(scores.exterior)} compact />
+              <SummaryLine label={t.reportInterior} value={formatBuyerFacingConditionScore(scores.interior)} compact />
             </div>
             {updatedLabel ? <p className="mt-5 text-xs text-[#77695A]">{updatedLabel}</p> : null}
             <div className="mt-5 border-t border-[#E4D9CA] pt-5">
@@ -98,7 +100,7 @@ export function VehicleReportAccess({
                 disabled={loading || opening}
                 className="flex w-full items-center justify-between rounded-[18px] border border-[#D8D8D8] bg-white px-4 py-3 text-sm font-medium text-[#1B1B1A] transition hover:border-[#C8C8C8] hover:bg-[#FCFCFC] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span>{loading ? "Checking account..." : opening ? "Opening summary..." : "View Condition Summary"}</span>
+                <span>{loading ? t.reportChecking : opening ? t.reportOpening : t.reportView}</span>
                 <span aria-hidden="true" className="text-base text-[#55514C]">→</span>
               </button>
             </div>
@@ -109,10 +111,10 @@ export function VehicleReportAccess({
         <div className="rounded-[32px] border border-[#DDD1C2]/65 bg-[linear-gradient(180deg,#fffdfa_0%,#f6f0e7_100%)] p-7 shadow-panel">
           <div className="max-w-2xl">
             <div className="border-t border-[#E4D9CA]" />
-            <p className="pt-5 text-xs uppercase tracking-[0.3em] text-[#B8893F]">CarNest Verified Condition</p>
+            <p className="pt-5 text-xs uppercase tracking-[0.3em] text-[#B8893F]">{t.reportKicker}</p>
             <div className="mt-6 space-y-4">
-              <SummaryLine label="Exterior & Body" value={formatBuyerFacingConditionScore(scores.exterior)} />
-              <SummaryLine label="Interior Condition" value={formatBuyerFacingConditionScore(scores.interior)} />
+              <SummaryLine label={t.reportExterior} value={formatBuyerFacingConditionScore(scores.exterior)} />
+              <SummaryLine label={t.reportInterior} value={formatBuyerFacingConditionScore(scores.interior)} />
             </div>
           </div>
           {updatedLabel ? <p className="mt-6 text-sm text-[#77695A]">{updatedLabel}</p> : null}
@@ -123,7 +125,7 @@ export function VehicleReportAccess({
               disabled={loading || opening || !reportAvailable}
               className="flex w-full items-center justify-between rounded-[20px] border border-[#D8D8D8] bg-white px-5 py-4 text-sm font-medium text-[#1B1B1A] transition hover:border-[#C8C8C8] hover:bg-[#FCFCFC] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span>{loading ? "Checking account..." : opening ? "Opening summary..." : "View Condition Summary"}</span>
+              <span>{loading ? t.reportChecking : opening ? t.reportOpening : t.reportView}</span>
               <span aria-hidden="true" className="text-base text-[#55514C]">→</span>
             </button>
           </div>

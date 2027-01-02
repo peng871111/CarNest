@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_FINANCE_INTEREST_RATE } from "@/lib/constants";
 import { formatCurrency } from "@/lib/utils";
+import { useLang } from "@/lib/use-lang";
 
 type RepaymentFrequency = "monthly" | "weekly";
 
@@ -37,6 +38,7 @@ function calculateRepayment(
 }
 
 export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice: number }) {
+  const { t } = useLang();
   const [vehiclePrice, setVehiclePrice] = useState(defaultVehiclePrice);
   const [deposit, setDeposit] = useState(0);
   const [balloon, setBalloon] = useState(0);
@@ -58,15 +60,15 @@ export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice
 
   return (
     <div className="rounded-[28px] border border-black/5 bg-white p-6 shadow-panel">
-      <p className="text-xs uppercase tracking-[0.25em] text-bronze">Finance Calculator</p>
-      <h2 className="mt-2 text-2xl font-semibold text-ink">Indicative repayments</h2>
+      <p className="text-xs uppercase tracking-[0.25em] text-bronze">{t.finKicker}</p>
+      <h2 className="mt-2 text-2xl font-semibold text-ink">{t.finTitle}</h2>
       <p className="mt-3 text-sm leading-6 text-ink/65">
-        Adjust the inputs below to estimate repayments for this vehicle based on the listed price.
+        {t.finSub}
       </p>
 
       <div className="mt-6 space-y-4">
         <label className="block">
-          <span className="text-xs uppercase tracking-[0.18em] text-ink/45">Vehicle price</span>
+          <span className="text-xs uppercase tracking-[0.18em] text-ink/45">{t.finVehiclePrice}</span>
           <input
             inputMode="decimal"
             value={vehiclePrice || ""}
@@ -77,7 +79,7 @@ export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="text-xs uppercase tracking-[0.18em] text-ink/45">Deposit</span>
+            <span className="text-xs uppercase tracking-[0.18em] text-ink/45">{t.finDeposit}</span>
             <input
               inputMode="decimal"
               value={deposit || ""}
@@ -87,7 +89,7 @@ export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice
           </label>
 
           <label className="block">
-            <span className="text-xs uppercase tracking-[0.18em] text-ink/45">Balloon</span>
+            <span className="text-xs uppercase tracking-[0.18em] text-ink/45">{t.finBalloon}</span>
             <input
               inputMode="decimal"
               value={balloon || ""}
@@ -99,7 +101,7 @@ export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="text-xs uppercase tracking-[0.18em] text-ink/45">Interest rate</span>
+            <span className="text-xs uppercase tracking-[0.18em] text-ink/45">{t.finRate}</span>
             <div className="relative mt-2">
               <input
                 inputMode="decimal"
@@ -112,7 +114,7 @@ export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice
           </label>
 
           <label className="block">
-            <span className="text-xs uppercase tracking-[0.18em] text-ink/45">Loan term</span>
+            <span className="text-xs uppercase tracking-[0.18em] text-ink/45">{t.finTerm}</span>
             <select
               value={loanTermYears}
               onChange={(event) => setLoanTermYears(sanitizeIntegerInput(event.target.value) || 5)}
@@ -120,7 +122,7 @@ export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice
             >
               {[3, 4, 5, 6, 7].map((term) => (
                 <option key={term} value={term}>
-                  {term} years
+                  {term} {t.finYears}
                 </option>
               ))}
             </select>
@@ -128,29 +130,29 @@ export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice
         </div>
 
         <label className="block">
-          <span className="text-xs uppercase tracking-[0.18em] text-ink/45">Repayment frequency</span>
+          <span className="text-xs uppercase tracking-[0.18em] text-ink/45">{t.finFrequency}</span>
           <select
             value={repaymentFrequency}
             onChange={(event) => setRepaymentFrequency(event.target.value as RepaymentFrequency)}
             className="mt-2 w-full rounded-2xl border border-black/10 bg-shell px-4 py-3 text-sm text-ink outline-none transition focus:border-bronze"
           >
-            <option value="monthly">Monthly</option>
-            <option value="weekly">Weekly</option>
+            <option value="monthly">{t.finMonthly}</option>
+            <option value="weekly">{t.finWeekly}</option>
           </select>
         </label>
       </div>
 
       <div className="mt-6 rounded-[22px] bg-shell px-4 py-4">
-        <p className="text-xs uppercase tracking-[0.18em] text-ink/45">Estimated repayment</p>
+        <p className="text-xs uppercase tracking-[0.18em] text-ink/45">{t.finEstimated}</p>
         <p className="mt-2 text-3xl font-semibold text-ink">
-          {formatCurrency(Math.max(estimatedRepayment, 0))} {repaymentFrequency === "weekly" ? "per week" : "per month"}
+          {formatCurrency(Math.max(estimatedRepayment, 0))} {repaymentFrequency === "weekly" ? t.finPerWeek : t.finPerMonth}
         </p>
         <p className="mt-2 text-sm text-ink/65">
-          Based on a financed amount of{" "}
+          {t.finBasedOn}{" "}
           <span className="font-medium text-ink">{formatCurrency(financedAmount)}</span>
           {balloon > 0 ? (
             <>
-              {" "}plus a final balloon of <span className="font-medium text-ink">{formatCurrency(balloon)}</span>.
+              {" "}{t.finPlusBalloon}{" "}<span className="font-medium text-ink">{formatCurrency(balloon)}</span>.
             </>
           ) : (
             "."
@@ -159,12 +161,11 @@ export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice
       </div>
 
       <p className="mt-4 text-xs leading-5 text-ink/55">
-        Indicative estimate only. Final rate and repayment depend on lender approval, credit profile, loan term and
-        vehicle details.
+        {t.finDisclaimer}
       </p>
 
       <p className="mt-4 text-right text-xs text-ink/45">
-        Powered by{" "}
+        {t.finPoweredBy}{" "}
         <Link
           href="https://www.kaizenfinance.com.au/"
           target="_blank"

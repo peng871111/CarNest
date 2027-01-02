@@ -7,8 +7,10 @@ import { AuthGateModal } from "@/components/auth/auth-gate-modal";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { getSavedVehicleRecord, saveVehicle } from "@/lib/data";
+import { useLang } from "@/lib/use-lang";
 
 export function SaveVehicleButton({ vehicleId }: { vehicleId: string }) {
+  const { t } = useLang();
   const { appUser, loading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -64,9 +66,9 @@ export function SaveVehicleButton({ vehicleId }: { vehicleId: string }) {
     try {
       await saveVehicle({ userId: appUser.id, vehicleId });
       setSaved(true);
-      setMessage("Vehicle saved to your dashboard.");
+      setMessage(t.saveSuccess);
     } catch (saveError) {
-      setMessage("Something went wrong. Please try again.");
+      setMessage(t.errGeneric);
     } finally {
       setSaving(false);
     }
@@ -75,7 +77,7 @@ export function SaveVehicleButton({ vehicleId }: { vehicleId: string }) {
   if (loading) {
     return (
       <div className="rounded-[24px] border border-black/5 bg-white p-5 shadow-panel">
-        <p className="text-sm text-ink/60">Loading saved vehicle options...</p>
+        <p className="text-sm text-ink/60">{t.saveLoading}</p>
       </div>
     );
   }
@@ -84,14 +86,14 @@ export function SaveVehicleButton({ vehicleId }: { vehicleId: string }) {
     return (
       <>
         <div className="rounded-[24px] border border-black/5 bg-white p-5 shadow-panel">
-          <p className="text-xs uppercase tracking-[0.22em] text-bronze">Save vehicle</p>
-          <p className="mt-3 text-sm leading-6 text-ink/70">Keep this listing in your shortlist so it is easy to revisit later.</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-bronze">{t.saveKicker}</p>
+          <p className="mt-3 text-sm leading-6 text-ink/70">{t.saveShortlist}</p>
           <button
             type="button"
             onClick={() => setShowAuthModal(true)}
             className="mt-4 inline-flex items-center justify-center rounded-full border border-black/10 px-5 py-3 text-sm font-semibold text-ink transition hover:border-bronze hover:text-bronze"
           >
-            Save Vehicle
+            {t.saveButton}
           </button>
         </div>
         <AuthGateModal
@@ -107,23 +109,23 @@ export function SaveVehicleButton({ vehicleId }: { vehicleId: string }) {
   if (!canUseSavedVehicles) {
     return (
       <div className="rounded-[24px] border border-black/5 bg-white p-5 shadow-panel">
-        <p className="text-xs uppercase tracking-[0.22em] text-bronze">Save vehicle</p>
-        <p className="mt-3 text-sm leading-6 text-ink/70">Saved vehicles are available from standard CarNest accounts.</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-bronze">{t.saveKicker}</p>
+        <p className="mt-3 text-sm leading-6 text-ink/70">{t.saveStandardOnly}</p>
       </div>
     );
   }
 
   return (
     <div className="rounded-[24px] border border-black/5 bg-white p-5 shadow-panel">
-      <p className="text-xs uppercase tracking-[0.22em] text-bronze">Save vehicle</p>
-      <p className="mt-3 text-sm leading-6 text-ink/70">Keep this listing in your account so it is easy to revisit later.</p>
+      <p className="text-xs uppercase tracking-[0.22em] text-bronze">{t.saveKicker}</p>
+      <p className="mt-3 text-sm leading-6 text-ink/70">{t.saveAccount}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button type="button" disabled={checking || saving || saved} onClick={() => void handleSave()}>
-          {checking ? "Checking..." : saving ? "Saving..." : saved ? "Saved" : "Save Vehicle"}
+          {checking ? t.saveChecking : saving ? t.saveSaving : saved ? t.saveSaved : t.saveButton}
         </Button>
         {saved ? (
           <Link href="/dashboard/saved" className="text-sm font-medium text-ink/65 transition hover:text-bronze">
-            View saved vehicles
+            {t.saveViewSaved}
           </Link>
         ) : null}
       </div>
