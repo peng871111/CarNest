@@ -149,6 +149,10 @@ export default function Navbar() {
           </div>
         </div>
 
+        <div className="flex justify-center border-t border-ink/5 py-2 lg:hidden">
+          {languageSwitcher}
+        </div>
+
         <nav className="scrollbar-none hidden gap-5 overflow-x-auto py-3 pr-1 text-sm whitespace-nowrap lg:flex">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
@@ -170,7 +174,6 @@ export default function Navbar() {
 
         {mobileMenuOpen ? (
           <div className="border-t border-ink/5 py-4 lg:hidden">
-            <div className="mb-3 flex justify-center">{languageSwitcher}</div>
             <div className="grid gap-2">
               {NAV_LINKS.filter((link) => link.href !== "/sell").map((link) => {
                 const active = pathname === link.href;
