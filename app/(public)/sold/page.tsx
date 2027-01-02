@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Metadata } from "next";
 import { getPublicSoldVehicles } from "@/lib/data";
+import { getServerDict } from "@/lib/i18n-server";
 import { getVehicleImage } from "@/lib/permissions";
 import { ImageWatermark } from "@/components/vehicles/image-watermark";
 import { PublicVehicleImage } from "@/components/vehicles/public-vehicle-image";
@@ -15,15 +16,16 @@ export const metadata: Metadata = {
 };
 
 export default async function SoldVehiclesPage() {
+  const { t } = await getServerDict();
   const { vehicles, error } = await getPublicSoldVehicles();
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-20">
       <section className="rounded-[36px] border border-black/5 bg-hero-glow p-10 shadow-panel">
-        <p className="text-sm uppercase tracking-[0.35em] text-bronze">Cars Sold Through CarNest</p>
-        <h1 className="mt-4 font-display text-5xl text-ink">Cars Sold Through CarNest</h1>
+        <p className="text-sm uppercase tracking-[0.35em] text-bronze">{t.soldKicker}</p>
+        <h1 className="mt-4 font-display text-5xl text-ink">{t.soldTitle}</h1>
         <p className="mt-5 max-w-3xl text-sm leading-7 text-ink/68">
-          A selection of vehicles successfully sold through the CarNest platform.
+          {t.soldSub}
         </p>
       </section>
 
