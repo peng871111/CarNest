@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { VEHICLE_PLACEHOLDER_IMAGE } from "@/lib/constants";
 import { ImageWatermark } from "@/components/vehicles/image-watermark";
+import { useLang } from "@/lib/use-lang";
 
 export function VehicleGallery({
   images,
@@ -16,6 +17,7 @@ export function VehicleGallery({
   altBase: string;
   showMainImageArrows?: boolean;
 }) {
+  const { t } = useLang();
   const imageDescriptors = [
     "front three-quarter view",
     "rear exterior",
@@ -100,7 +102,7 @@ export function VehicleGallery({
             <button
               type="button"
               onClick={showPreviousImage}
-              aria-label="Show previous image"
+              aria-label={t.galleryPrev}
               className="absolute left-4 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white backdrop-blur-sm transition hover:bg-black/40"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -108,7 +110,7 @@ export function VehicleGallery({
             <button
               type="button"
               onClick={showNextImage}
-              aria-label="Show next image"
+              aria-label={t.galleryNext}
               className="absolute right-4 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/25 text-white backdrop-blur-sm transition hover:bg-black/40"
             >
               <ChevronRight className="h-5 w-5" />

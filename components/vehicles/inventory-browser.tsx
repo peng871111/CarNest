@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { VehicleDataSource } from "@/lib/data";
 import { Vehicle } from "@/types";
+import { translateSpecValue } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 interface InventoryFilters {
   make: string;
@@ -32,6 +34,7 @@ function toNumericValue(value: string) {
 }
 
 export function InventoryBrowser({ vehicles, source }: { vehicles: Vehicle[]; source: VehicleDataSource }) {
+  const { lang, t } = useLang();
   const [filters, setFilters] = useState<InventoryFilters>(initialFilters);
   const [mobileFiltersExpanded, setMobileFiltersExpanded] = useState(false);
 
@@ -70,12 +73,12 @@ export function InventoryBrowser({ vehicles, source }: { vehicles: Vehicle[]; so
     const parts = [
       filters.make || "",
       filters.transmission || "",
-      filters.minPrice || filters.maxPrice ? `Price ${filters.minPrice || "Any"}-${filters.maxPrice || "Any"}` : "",
-      filters.minYear || filters.maxYear ? `Year ${filters.minYear || "Any"}-${filters.maxYear || "Any"}` : ""
+      filters.minPrice || filters.maxPrice ? `${t.filterPrice} ${filters.minPrice || t.filterAny}-${filters.maxPrice || t.filterAny}` : "",
+      filters.minYear || filters.maxYear ? `${t.filterYear} ${filters.minYear || t.filterAny}-${filters.maxYear || t.filterAny}` : ""
     ].filter(Boolean);
 
-    return parts.length ? parts.join(" · ") : "No filters applied";
-  }, [filters]);
+    return parts.length ? parts.join(" · ") : t.filterNone;
+  }, [filters, t]);
 
   return (
     <>
@@ -83,7 +86,7 @@ export function InventoryBrowser({ vehicles, source }: { vehicles: Vehicle[]; so
         <div className="md:hidden rounded-[22px] border border-black/5 bg-shell px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs uppercase tracking-[0.22em] text-ink/45">Filters</p>
+              <p className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.filterKicker}</p>
               <p className="mt-1 text-sm text-ink/62">{activeFilterSummary}</p>
             </div>
             <button
@@ -91,20 +94,20 @@ export function InventoryBrowser({ vehicles, source }: { vehicles: Vehicle[]; so
               onClick={() => setMobileFiltersExpanded((current) => !current)}
               className="rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:bg-white"
             >
-              {mobileFiltersExpanded ? "Hide filters" : "Show filters"}
+              {mobileFiltersExpanded ? t.filterHide : t.filterShow}
             </button>
           </div>
         </div>
 
         <div className={`${mobileFiltersExpanded ? "mt-4 grid" : "hidden"} gap-3 md:mt-0 md:grid md:grid-cols-3 md:gap-3 xl:grid-cols-6`}>
           <label className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">Make</span>
+            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.filterMake}</span>
             <select
               value={filters.make}
               onChange={(event) => updateFilter("make", event.target.value)}
               className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm"
             >
-              <option value="">All makes</option>
+              <option value="">{t.filterAllMakes}</option>
               {makeOptions.map((make) => (
                 <option key={make} value={make}>
                   {make}
@@ -113,71 +116,71 @@ export function InventoryBrowser({ vehicles, source }: { vehicles: Vehicle[]; so
             </select>
           </label>
           <label className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">Transmission</span>
+            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.specTransmission}</span>
             <select
               value={filters.transmission}
               onChange={(event) => updateFilter("transmission", event.target.value)}
               className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm"
             >
-              <option value="">All types</option>
+              <option value="">{t.filterAllTypes}</option>
               {transmissionOptions.map((transmission) => (
                 <option key={transmission} value={transmission}>
-                  {transmission}
+                  {translateSpecValue(lang, transmission)}
                 </option>
               ))}
             </select>
           </label>
           <label className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">Min price</span>
+            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.filterMinPrice}</span>
             <input
               value={filters.minPrice}
               onChange={(event) => updateFilter("minPrice", toNumericValue(event.target.value))}
               inputMode="numeric"
               className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm"
-              placeholder="Any"
+              placeholder={t.filterAny}
             />
           </label>
           <label className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">Max price</span>
+            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.filterMaxPrice}</span>
             <input
               value={filters.maxPrice}
               onChange={(event) => updateFilter("maxPrice", toNumericValue(event.target.value))}
               inputMode="numeric"
               className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm"
-              placeholder="Any"
+              placeholder={t.filterAny}
             />
           </label>
           <label className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">Min year</span>
+            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.filterMinYear}</span>
             <input
               value={filters.minYear}
               onChange={(event) => updateFilter("minYear", toNumericValue(event.target.value))}
               inputMode="numeric"
               className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm"
-              placeholder="Any"
+              placeholder={t.filterAny}
             />
           </label>
           <label className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">Max year</span>
+            <span className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.filterMaxYear}</span>
             <input
               value={filters.maxYear}
               onChange={(event) => updateFilter("maxYear", toNumericValue(event.target.value))}
               inputMode="numeric"
               className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm"
-              placeholder="Any"
+              placeholder={t.filterAny}
             />
           </label>
         </div>
         <div className={`${mobileFiltersExpanded ? "mt-4" : "mt-3 md:mt-4"} flex flex-wrap items-center justify-between gap-3 border-t border-black/5 pt-3 md:pt-4`}>
           <p className="text-sm text-ink/60">
-            Showing {filteredVehicles.length} of {vehicles.length} vehicles
+            {t.filterShowing} {filteredVehicles.length} {t.filterOf} {vehicles.length} {t.filterVehicles}
           </p>
           <button
             type="button"
             onClick={() => setFilters(initialFilters)}
             className="rounded-full border border-black/10 px-4 py-2 text-sm font-medium text-ink transition hover:bg-shell"
           >
-            Reset filters
+            {t.filterReset}
           </button>
         </div>
       </div>
@@ -191,14 +194,14 @@ export function InventoryBrowser({ vehicles, source }: { vehicles: Vehicle[]; so
           </div>
         ) : (
           <div className="rounded-[32px] border border-dashed border-black/10 bg-white px-8 py-14 text-center shadow-panel">
-            <p className="text-lg font-semibold text-ink">No vehicles match these filters</p>
-            <p className="mt-3 text-sm leading-6 text-ink/60">Adjust the filter bar above to broaden your search.</p>
+            <p className="text-lg font-semibold text-ink">{t.filterNoMatch}</p>
+            <p className="mt-3 text-sm leading-6 text-ink/60">{t.filterBroaden}</p>
           </div>
         )
       ) : (
         <div className="rounded-[32px] border border-dashed border-black/10 bg-white px-8 py-14 text-center shadow-panel">
-          <p className="text-lg font-semibold text-ink">No vehicles available yet</p>
-          <p className="mt-3 text-sm leading-6 text-ink/60">Newly approved listings will appear here as they become available.</p>
+          <p className="text-lg font-semibold text-ink">{t.filterNoneYet}</p>
+          <p className="mt-3 text-sm leading-6 text-ink/60">{t.filterNewSoon}</p>
         </div>
       )}
     </>

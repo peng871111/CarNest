@@ -12,7 +12,8 @@ import { ConditionSummaryPreview } from "@/components/vehicles/condition-summary
 import { ImageWatermark } from "@/components/vehicles/image-watermark";
 import { SellerVehicleStatusBadge } from "@/components/vehicles/seller-vehicle-status-badge";
 import { PublicVehicleImage } from "@/components/vehicles/public-vehicle-image";
-import { getDict, normalizeLang, translateSpecValue, LANG_COOKIE, type Lang } from "@/lib/i18n";
+import { translateSpecValue } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 
 export function VehicleCard({ vehicle, compact = false, showOfferActions = false }: { vehicle: Vehicle; compact?: boolean; showOfferActions?: boolean }) {
   const router = useRouter();
@@ -21,12 +22,7 @@ export function VehicleCard({ vehicle, compact = false, showOfferActions = false
   const [dealerOfferOpen, setDealerOfferOpen] = useState(false);
   const [photoActionsOpen, setPhotoActionsOpen] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
-  const [lang, setLang] = useState<Lang>("en");
-  const t = getDict(lang);
-  useEffect(() => {
-    const match = document.cookie.match(new RegExp(`(?:^|; )${LANG_COOKIE}=([^;]*)`));
-    setLang(normalizeLang(match ? decodeURIComponent(match[1]) : null));
-  }, []);
+  const { lang, t } = useLang();
   const photoRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

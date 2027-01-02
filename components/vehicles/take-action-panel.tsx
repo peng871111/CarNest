@@ -28,6 +28,7 @@ import {
 } from "@/lib/form-safety";
 import { formatCurrency } from "@/lib/utils";
 import { Vehicle } from "@/types";
+import { useLang } from "@/lib/use-lang";
 
 type ActionTab = "offer" | "inspection";
 type OtpStatus = "idle" | "sent" | "verified";
@@ -100,6 +101,7 @@ function getPublicActionMessage(response: PublicActionResponse, fallback: string
 }
 
 export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = useLang();
   const { appUser, firebaseUser } = useAuth();
   const searchParams = useSearchParams();
   const canBookInspection = vehicle.listingType === "warehouse";
@@ -130,12 +132,12 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
   );
   const emailVerifiedForSubmission = accountEmailVerified || verification.status === "verified";
   const verificationLabel = accountEmailVerified
-    ? "Email verified from your CarNest account."
+    ? t.taVerifiedAccount
     : verification.status === "verified"
-      ? "Email verified."
+      ? t.taVerifiedShort
       : verification.status === "sent"
-        ? "Code sent. Enter the six-digit code from your email."
-        : "Verify your email before submitting.";
+        ? t.taCodeSentEnter
+        : t.taVerifyBeforeSubmit;
 
   function resetTurnstile() {
     setTurnstileToken("");
@@ -156,11 +158,11 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
 
   function validateContactFields() {
     const nextErrors: Record<string, string> = {};
-    if (!form.buyerName.trim()) nextErrors.buyerName = "Please enter your name.";
-    if (!form.buyerEmail.trim()) nextErrors.buyerEmail = "Please enter your email address.";
-    else if (!isValidEmailAddress(form.buyerEmail)) nextErrors.buyerEmail = "Please enter a valid email address.";
-    if (!form.buyerPhone.trim()) nextErrors.buyerPhone = "Please enter your phone number.";
-    else if (!isReasonablyValidPhoneNumber(form.buyerPhone)) nextErrors.buyerPhone = "Please enter a valid phone number.";
+    if (!form.buyerName.trim()) nextErrors.buyerName = t.errName;
+    if (!form.buyerEmail.trim()) nextErrors.buyerEmail = t.errEmail;
+    else if (!isValidEmailAddress(form.buyerEmail)) nextErrors.buyerEmail = t.errEmailValid;
+    if (!form.buyerPhone.trim()) nextErrors.buyerPhone = t.errPhone;
+    else if (!isReasonablyValidPhoneNumber(form.buyerPhone)) nextErrors.buyerPhone = t.errPhoneValid;
     return nextErrors;
   }
 
@@ -168,17 +170,17 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
     const nextErrors = validateContactFields();
 
     if (activeTab === "offer") {
-      if (!form.offerAmount.trim()) nextErrors.offerAmount = "Please enter your offer amount.";
-      else if (!Number(form.offerAmount) || Number(form.offerAmount) <= 0) nextErrors.offerAmount = "Offer amount must be greater than zero.";
+      if (!form.offerAmount.trim()) nextErrors.offerAmount = t.errOfferAmount;
+      else if (!Number(form.offerAmount) || Number(form.offerAmount) <= 0) nextErrors.offerAmount = t.errOfferPositive;
       else if (Number(form.offerAmount) < minimumOffer) {
-        nextErrors.offerAmount = "This offer is too low. Please enter a higher amount.";
+        nextErrors.offerAmount = t.errOfferLow;
       }
     }
 
     if (activeTab === "inspection" && canBookInspection) {
-      if (!form.preferredDate.trim()) nextErrors.preferredDate = "Please choose a preferred inspection date.";
-      else if (isPastInspectionDate(form.preferredDate)) nextErrors.preferredDate = "Please choose a future inspection date.";
-      if (!form.preferredTime.trim()) nextErrors.preferredTime = "Please share a preferred inspection time.";
+      if (!form.preferredDate.trim()) nextErrors.preferredDate = t.errDate;
+      else if (isPastInspectionDate(form.preferredDate)) nextErrors.preferredDate = t.errDateFuture;
+      if (!form.preferredTime.trim()) nextErrors.preferredTime = t.errTime;
     }
 
     return nextErrors;
@@ -227,7 +229,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
   async function readPublicActionResponse(response: Response) {
     const payload = await response.json().catch(() => ({})) as PublicActionResponse;
     if (!response.ok || !payload.success) {
-      throw new Error(getPublicActionMessage(payload, "Something went wrong. Please try again."));
+      throw new Error(getPublicActionMessage(payload, t.errGeneric));
     }
     return payload;
   }
@@ -247,7 +249,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
 
       if (Object.keys(nextErrors).length) {
         setFieldErrors(nextErrors);
-        throw new Error("Please correct the highlighted fields before requesting a code.");
+        throw new Error(t.errCorrectFieldsCode);
       }
 
       if (turnstilePresenceError) {
@@ -278,10 +280,10 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
         expiresAt: payload.expiresAt ?? "",
         cooldownUntil: Date.now() + (payload.cooldownSeconds ?? 60) * 1000
       });
-      setSuccess("Verification code sent. Please check your email.");
+      setSuccess(t.taCodeSentCheck);
       resetTurnstile();
     } catch (sendError) {
-      setError(sendError instanceof Error ? sendError.message : "Verification email could not be sent. Please try again.");
+      setError(sendError instanceof Error ? sendError.message : t.errCodeSend);
     } finally {
       setSendingCode(false);
     }
@@ -294,7 +296,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
 
     try {
       if (!verification.sessionId || !verification.code.trim()) {
-        throw new Error("Please enter the verification code.");
+        throw new Error(t.errEnterCode);
       }
 
       const response = await fetch("/api/public/vehicle-actions/verification", {
@@ -320,9 +322,9 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
         verificationToken: payload.verificationToken ?? "",
         code: ""
       }));
-      setSuccess("Email verified.");
+      setSuccess(t.taVerifiedShort);
     } catch (verifyError) {
-      setError(verifyError instanceof Error ? verifyError.message : "Verification code is incorrect.");
+      setError(verifyError instanceof Error ? verifyError.message : t.errCodeIncorrect);
     } finally {
       setVerifyingCode(false);
     }
@@ -365,11 +367,11 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
 
       if (Object.keys(nextErrors).length) {
         setFieldErrors(nextErrors);
-        throw new Error("Please correct the highlighted fields before submitting.");
+        throw new Error(t.errCorrectFieldsSubmit);
       }
 
       if (!emailVerifiedForSubmission) {
-        throw new Error(activeTab === "offer" ? "Please verify your email before submitting your offer." : "Please verify your email before requesting an inspection.");
+        throw new Error(activeTab === "offer" ? t.errVerifyOffer : t.errVerifyInspection);
       }
 
       if (antiSpamError || localRateLimitError || localDailyRateLimitError || duplicateError || turnstilePresenceError) {
@@ -411,8 +413,8 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
 
       setSuccess(
         activeTab === "offer"
-          ? "Your offer has been received by CarNest and will be formally forwarded to the vehicle owner. If the owner wishes to proceed, CarNest will contact you to arrange an inspection."
-          : "Your inspection request has been received. CarNest will contact you after confirming the vehicle and owner’s availability."
+          ? t.taOfferSuccess
+          : t.taInspectionSuccess
       );
       setForm((current) => ({
         ...current,
@@ -429,7 +431,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
       resetTurnstile();
       setIdempotencyKey(createIdempotencyKey());
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Something went wrong. Please try again.");
+      setError(submitError instanceof Error ? submitError.message : t.errGeneric);
       resetTurnstile();
     } finally {
       setSaving(false);
@@ -444,17 +446,17 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
     <div id="take-action-panel" className="scroll-mt-24 rounded-[28px] border border-black/5 bg-white p-5 shadow-panel sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-bronze">Take Action</p>
-          <h2 className="mt-2 text-2xl font-semibold text-ink">Move this listing forward</h2>
+          <p className="text-xs uppercase tracking-[0.25em] text-bronze">{t.taKicker}</p>
+          <h2 className="mt-2 text-2xl font-semibold text-ink">{t.taTitle}</h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-ink/70">
-            We use your details to coordinate directly with the seller or warehouse.
+            {t.taSub}
           </p>
           <p className="mt-3 text-sm leading-6 text-ink/55">
-            Guest submissions are accepted after email verification.
+            {t.taGuest}
           </p>
         </div>
         <div className="rounded-[22px] bg-shell px-4 py-3 text-right">
-          <p className="text-xs uppercase tracking-[0.22em] text-ink/45">Asking price</p>
+          <p className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.askingPrice}</p>
           <p className="mt-2 text-xl font-semibold text-ink">{formatCurrency(vehicle.price)}</p>
         </div>
       </div>
@@ -474,7 +476,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
               : "border border-black/10 bg-white text-ink hover:border-bronze hover:text-bronze"
           }`}
         >
-          Make Offer
+          {t.taMakeOffer}
         </button>
         {canBookInspection ? (
           <button
@@ -491,7 +493,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
                 : "border border-black/10 bg-white text-ink hover:border-bronze hover:text-bronze"
             }`}
           >
-            Book Inspection
+            {t.taBookInspection}
           </button>
         ) : null}
         {!isUnderOffer ? (
@@ -500,7 +502,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
             onClick={() => setDealerOfferOpen(true)}
             className="w-full rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:border-bronze hover:text-bronze sm:w-auto"
           >
-            Dealer Offer
+            {t.taDealerOffer}
           </button>
         ) : null}
       </div>
@@ -520,14 +522,14 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
       {!mobileFormExpanded ? (
         <div className="mt-4 rounded-[22px] border border-black/5 bg-shell px-4 py-3 md:hidden">
           <p className="text-sm leading-6 text-ink/62">
-            Tap Make Offer or Book Inspection to continue.
+            {t.taTap}
           </p>
         </div>
       ) : null}
 
       <div className={`${mobileFormExpanded ? "mt-5" : "hidden md:block md:mt-6"} grid gap-3 md:grid-cols-2 md:gap-4`}>
         <label className="space-y-2">
-          <span className="text-sm font-medium text-ink">Name</span>
+          <span className="text-sm font-medium text-ink">{t.taName}</span>
           <Input
             value={form.buyerName}
             onChange={(event) => setField("buyerName", event.target.value)}
@@ -538,7 +540,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
           {fieldErrors.buyerName ? <p className="text-sm text-red-700">{fieldErrors.buyerName}</p> : null}
         </label>
         <label className="space-y-2">
-          <span className="text-sm font-medium text-ink">Email</span>
+          <span className="text-sm font-medium text-ink">{t.taEmail}</span>
           <Input
             type="email"
             value={form.buyerEmail}
@@ -550,7 +552,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
           {fieldErrors.buyerEmail ? <p className="text-sm text-red-700">{fieldErrors.buyerEmail}</p> : null}
         </label>
         <label className="space-y-2">
-          <span className="text-sm font-medium text-ink">Phone</span>
+          <span className="text-sm font-medium text-ink">{t.taPhone}</span>
           <Input
             value={form.buyerPhone}
             onChange={(event) => setField("buyerPhone", event.target.value)}
@@ -568,7 +570,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
           {activeTab === "offer" || !canBookInspection ? (
             <>
               <label className="block space-y-2">
-                <span className="text-sm font-medium text-ink">Offer amount</span>
+                <span className="text-sm font-medium text-ink">{t.taOfferAmount}</span>
                 <Input
                   type="number"
                   inputMode="decimal"
@@ -580,21 +582,21 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
                 {fieldErrors.offerAmount ? <p className="text-sm text-red-700">{fieldErrors.offerAmount}</p> : null}
               </label>
               <label className="block space-y-2">
-                <span className="text-sm font-medium text-ink">Message</span>
+                <span className="text-sm font-medium text-ink">{t.taMessage}</span>
                 <Textarea
                   value={form.offerMessage}
                   onChange={(event) => setField("offerMessage", event.target.value)}
-                  placeholder="Optional message, preferred inspection time, or conditions."
+                  placeholder={t.taOfferPlaceholder}
                 />
               </label>
             </>
           ) : (
             <>
               <p className="text-sm leading-6 text-ink/70">
-                Request an appointment and CarNest will coordinate availability before anything is confirmed.
+                {t.taInspectionIntro}
               </p>
               <label className="block space-y-2">
-                <span className="text-sm font-medium text-ink">Preferred date</span>
+                <span className="text-sm font-medium text-ink">{t.taPreferredDate}</span>
                 <Input
                   type="date"
                   value={form.preferredDate}
@@ -607,22 +609,22 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
                 {fieldErrors.preferredDate ? <p className="text-sm text-red-700">{fieldErrors.preferredDate}</p> : null}
               </label>
               <label className="block space-y-2">
-                <span className="text-sm font-medium text-ink">Preferred time or window</span>
+                <span className="text-sm font-medium text-ink">{t.taPreferredTime}</span>
                 <Input
                   value={form.preferredTime}
                   onChange={(event) => setField("preferredTime", event.target.value)}
-                  placeholder="e.g. Saturday morning or weekday after 5pm"
+                  placeholder={t.taTimePlaceholder}
                   required
                   aria-invalid={Boolean(fieldErrors.preferredTime)}
                 />
                 {fieldErrors.preferredTime ? <p className="text-sm text-red-700">{fieldErrors.preferredTime}</p> : null}
               </label>
               <label className="block space-y-2">
-                <span className="text-sm font-medium text-ink">Message</span>
+                <span className="text-sm font-medium text-ink">{t.taMessage}</span>
                 <Textarea
                   value={form.inspectionMessage}
                   onChange={(event) => setField("inspectionMessage", event.target.value)}
-                  placeholder="Optional notes for access, preferred days, or any questions."
+                  placeholder={t.taInspectionPlaceholder}
                 />
               </label>
             </>
@@ -633,12 +635,12 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
       <div className={`${mobileFormExpanded ? "mt-4 sm:mt-5" : "hidden md:block md:mt-5"} rounded-[24px] border border-black/5 bg-shell px-4 py-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-bronze">Email verification</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-bronze">{t.taEmailVerification}</p>
             <p className="mt-1 text-sm text-ink/65">{verificationLabel}</p>
           </div>
           {emailVerifiedForSubmission ? (
             <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
-              Verified
+              {t.taVerified}
             </span>
           ) : null}
         </div>
@@ -652,17 +654,17 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
               className="w-full sm:w-auto"
             >
               {sendingCode
-                ? "Sending code..."
+                ? t.taSendingCode
                 : codeCooldownActive
-                  ? `Send again in ${codeCooldownSeconds}s`
+                  ? `${t.taSendAgainIn} ${codeCooldownSeconds}s`
                   : verification.status === "sent"
-                    ? "Send verification code again"
-                    : "Send verification code"}
+                    ? t.taSendCodeAgain
+                    : t.taSendCode}
             </Button>
             {verification.status === "sent" ? (
               <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
                 <label className="space-y-2">
-                  <span className="text-sm font-medium text-ink">Verification code</span>
+                  <span className="text-sm font-medium text-ink">{t.taVerificationCode}</span>
                   <Input
                     value={verification.code}
                     onChange={(event) =>
@@ -678,7 +680,7 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
                 </label>
                 <div className="flex items-end">
                   <Button type="button" disabled={verifyingCode || verification.code.length !== 6} onClick={() => void verifyEmailCode()}>
-                    {verifyingCode ? "Verifying..." : "Verify email"}
+                    {verifyingCode ? t.taVerifying : t.taVerifyEmail}
                   </Button>
                 </div>
               </div>
@@ -702,13 +704,13 @@ export function TakeActionPanel({ vehicle }: { vehicle: Vehicle }) {
 
       <div className={`${mobileFormExpanded ? "mt-4 sm:mt-5" : "hidden md:block md:mt-5"}`}>
         <Button type="button" disabled={submitDisabled} onClick={() => void submitAction()} className="w-full sm:w-auto">
-          {saving ? (activeTab === "offer" ? "Submitting offer..." : "Requesting inspection...") : activeTab === "offer" ? "Submit offer" : "Book inspection"}
+          {saving ? (activeTab === "offer" ? t.taSubmittingOffer : t.taRequestingInspection) : activeTab === "offer" ? t.taSubmitOffer : t.taBookInspection}
         </Button>
       </div>
 
       {isUnderOffer ? (
         <p className={`${mobileFormExpanded ? "mt-4" : "hidden md:block md:mt-4"} rounded-[24px] border border-[#F5D7B2] bg-[#FFF8F0] px-4 py-3 text-sm leading-6 text-[#B54708]`}>
-          This vehicle is currently under offer while the accepted buyer confirms whether they want to proceed.
+          {t.taUnderOffer}
         </p>
       ) : null}
       <DealerOfferModal vehicle={vehicle} open={dealerOfferOpen} onClose={() => setDealerOfferOpen(false)} />
