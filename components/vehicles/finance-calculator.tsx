@@ -38,7 +38,7 @@ function calculateRepayment(
 }
 
 export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice: number }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const [vehiclePrice, setVehiclePrice] = useState(defaultVehiclePrice);
   const [deposit, setDeposit] = useState(0);
   const [balloon, setBalloon] = useState(0);
@@ -152,10 +152,10 @@ export function FinanceCalculator({ defaultVehiclePrice }: { defaultVehiclePrice
           <span className="font-medium text-ink">{formatCurrency(financedAmount)}</span>
           {balloon > 0 ? (
             <>
-              {" "}{t.finPlusBalloon}{" "}<span className="font-medium text-ink">{formatCurrency(balloon)}</span>.
+              {" "}{t.finPlusBalloon}{" "}<span className="font-medium text-ink">{formatCurrency(balloon)}</span>{lang === "zh" ? "。" : "."}
             </>
           ) : (
-            "."
+            lang === "zh" ? "。" : "."
           )}
         </p>
       </div>

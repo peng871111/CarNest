@@ -38,6 +38,7 @@ const INVENTORY_FAQS = [
 
 export default async function InventoryPage() {
   const { t } = await getServerDict();
+  const faqs = [[t.faq1q,t.faq1a],[t.faq2q,t.faq2a],[t.faq3q,t.faq3a],[t.faq4q,t.faq4a],[t.faq5q,t.faq5a]];
   const { vehicles, source, error } = await listPublishedVehicles();
   const faqStructuredData = {
     "@context": "https://schema.org",
@@ -69,28 +70,26 @@ export default async function InventoryPage() {
       </div>
       {error ? (
         <div className="mb-8 rounded-[24px] border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
-          We’re having trouble loading live data right now. Please check your connection and try again.
+          {t.invLoadError}
         </div>
       ) : null}
       <InventoryBrowser vehicles={vehicles} source={source} />
 
       <section className="mt-16 rounded-[32px] border border-black/5 bg-white p-8 shadow-panel">
-        <p className="text-sm uppercase tracking-[0.3em] text-bronze">Marketplace overview</p>
-        <h2 className="mt-3 text-3xl font-semibold text-ink">A clearer way to discover cars for sale</h2>
+        <p className="text-sm uppercase tracking-[0.3em] text-bronze">{t.invOverviewKicker}</p>
+        <h2 className="mt-3 text-3xl font-semibold text-ink">{t.invOverviewTitle}</h2>
         <p className="mt-4 max-w-4xl text-sm leading-7 text-ink/68">
-          CarNest is a marketplace for private sellers and buyers who want more transparency around vehicle presentation, inspection pathways,
-          and next steps. Buyers can compare seller-managed listings with warehouse vehicles, submit direct offers, and move deeper into the
-          process with clearer context around how each listing is managed.
+          {t.invOverviewBody}
         </p>
       </section>
 
       <section className="mt-10 rounded-[32px] border border-black/5 bg-white p-8 shadow-panel">
-        <p className="text-sm uppercase tracking-[0.3em] text-bronze">Frequently asked questions</p>
+        <p className="text-sm uppercase tracking-[0.3em] text-bronze">{t.invFaqKicker}</p>
         <div className="mt-5 space-y-4">
-          {INVENTORY_FAQS.map((item) => (
-            <div key={item.question} className="rounded-[24px] border border-black/5 bg-shell px-5 py-4">
-              <h3 className="text-base font-semibold text-ink">{item.question}</h3>
-              <p className="mt-2 text-sm leading-6 text-ink/65">{item.answer}</p>
+          {faqs.map(([question, answer]) => (
+            <div key={question} className="rounded-[24px] border border-black/5 bg-shell px-5 py-4">
+              <h3 className="text-base font-semibold text-ink">{question}</h3>
+              <p className="mt-2 text-sm leading-6 text-ink/65">{answer}</p>
             </div>
           ))}
         </div>

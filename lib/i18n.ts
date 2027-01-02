@@ -195,7 +195,18 @@ const en = {
   filterNoMatch: "No vehicles match these filters",
   filterBroaden: "Adjust the filter bar above to broaden your search.",
   filterNoneYet: "No vehicles available yet",
-  filterNewSoon: "Newly approved listings will appear here as they become available."
+  filterNewSoon: "Newly approved listings will appear here as they become available.",
+  condSummaryTitle: "Vehicle Condition Summary", condExterior: "Exterior Condition", condInterior: "Interior Condition",
+  condContact: "Please contact us to obtain the Vehicle Condition Summary.",
+  footerMarketplace: "Marketplace", footerHelp: "Help", footerBrowse: "Browse Cars", footerSold: "Sold Cars", footerSell: "Sell Your Car", footerFaq: "FAQ", footerContact: "Contact Us",
+  invOverviewKicker: "Marketplace overview", invOverviewTitle: "A clearer way to discover cars for sale",
+  invOverviewBody: "CarNest is a marketplace for private sellers and buyers who want more transparency around vehicle presentation, inspection pathways, and next steps. Buyers can compare seller-managed listings with warehouse vehicles, submit direct offers, and move deeper into the process with clearer context around how each listing is managed.",
+  invFaqKicker: "Frequently asked questions", invLoadError: "We\u2019re having trouble loading live data right now. Please check your connection and try again.",
+  faq1q: "Can I inspect a car before buying?", faq1a: "Yes. Buyers can review listing details, make an offer, and request inspections where available through CarNest.",
+  faq2q: "Are warehouse vehicles available for inspection?", faq2a: "Yes. Warehouse vehicles can be booked for inspection through CarNest so the process stays coordinated and clear.",
+  faq3q: "Can I submit an offer directly through CarNest?", faq3a: "Yes. Logged-in buyers can submit offers directly on eligible listings through the vehicle detail page.",
+  faq4q: "Does CarNest own the cars listed on the platform?", faq4a: "No. CarNest is a platform connecting private buyers and sellers unless explicitly stated otherwise.",
+  faq5q: "What is the difference between a warehouse vehicle and a private listing?", faq5a: "Warehouse vehicles are stored with CarNest and presented with coordinated inspections, while private listings remain seller-managed.",
 };
 
 const zh: typeof en = {
@@ -330,9 +341,9 @@ const zh: typeof en = {
   finMonthly: "每月",
   finWeekly: "每周",
   finEstimated: "预计还款",
-  finPerWeek: "每周",
-  finPerMonth: "每月",
-  finBasedOn: "贷款金额为",
+  finPerWeek: "/周",
+  finPerMonth: "/月",
+  finBasedOn: "贷款金额为 ",
   finPlusBalloon: "另加尾款",
   finDisclaimer: "仅为估算。最终利率与还款取决于贷款机构审批、信用状况、期限和车辆情况。",
   finPoweredBy: "技术支持",
@@ -378,7 +389,18 @@ const zh: typeof en = {
   filterNoMatch: "没有符合筛选的车辆",
   filterBroaden: "调整上方筛选，放宽搜索范围。",
   filterNoneYet: "暂无在售车辆",
-  filterNewSoon: "新上架车辆会在这里显示。"
+  filterNewSoon: "新上架车辆会在这里显示。",
+  condSummaryTitle: "车辆状况摘要", condExterior: "外观状况", condInterior: "内饰状况",
+  condContact: "请联系我们获取车辆状况摘要。",
+  footerMarketplace: "交易平台", footerHelp: "帮助", footerBrowse: "浏览车辆", footerSold: "已售车辆", footerSell: "出售您的车", footerFaq: "常见问题", footerContact: "联系我们",
+  invOverviewKicker: "平台概览", invOverviewTitle: "更清晰地找到在售车辆",
+  invOverviewBody: "CarNest 是为希望车辆展示、验车方式和后续步骤更透明的私人卖家与买家打造的交易平台。买家可以比较卖家自管 listing 与仓库车辆，直接出价，并清楚了解每条 listing 的管理方式。",
+  invFaqKicker: "常见问题", invLoadError: "目前加载实时数据遇到问题，请检查网络后重试。",
+  faq1q: "买车前可以验车吗？", faq1a: "可以。买家可以查看 listing 详情、出价，并在可用时通过 CarNest 预约验车。",
+  faq2q: "仓库车辆可以验车吗？", faq2a: "可以。仓库车辆可通过 CarNest 预约验车，流程统一清晰。",
+  faq3q: "可以直接通过 CarNest 出价吗？", faq3a: "可以。登录的买家可在符合条件的车辆详情页直接出价。",
+  faq4q: "CarNest 拥有平台上 listing 的车辆吗？", faq4a: "不拥有。除非另有明确说明，CarNest 是连接私人买家与卖家的平台。",
+  faq5q: "仓库车辆和私人 listing 有什么区别？", faq5a: "仓库车辆存放在 CarNest 并统一安排验车，私人 listing 由卖家自行管理。",
 };
 
 const vi: typeof en = {
@@ -561,7 +583,18 @@ const vi: typeof en = {
   filterNoMatch: "Không có xe nào khớp bộ lọc",
   filterBroaden: "Điều chỉnh bộ lọc phía trên để mở rộng tìm kiếm.",
   filterNoneYet: "Chưa có xe nào",
-  filterNewSoon: "Xe mới được duyệt sẽ xuất hiện tại đây."
+  filterNewSoon: "Xe mới được duyệt sẽ xuất hiện tại đây.",
+  condSummaryTitle: "Tóm tắt tình trạng xe", condExterior: "Tình trạng ngoại thất", condInterior: "Tình trạng nội thất",
+  condContact: "Vui lòng liên hệ với chúng tôi để nhận Tóm tắt tình trạng xe.",
+  footerMarketplace: "Sàn giao dịch", footerHelp: "Hỗ trợ", footerBrowse: "Xem xe đang bán", footerSold: "Xe đã bán", footerSell: "Bán xe của bạn", footerFaq: "Câu hỏi thường gặp", footerContact: "Liên hệ",
+  invOverviewKicker: "Tổng quan sàn giao dịch", invOverviewTitle: "Cách rõ ràng hơn để tìm xe đang bán",
+  invOverviewBody: "CarNest là sàn giao dịch cho người bán và người mua tư nhân muốn minh bạch hơn về cách trình bày xe, quy trình kiểm tra và các bước tiếp theo. Người mua có thể so sánh tin đăng do người bán quản lý với xe tại kho, gửi đề nghị trực tiếp và hiểu rõ cách mỗi tin đăng được quản lý.",
+  invFaqKicker: "Câu hỏi thường gặp", invLoadError: "Hiện chúng tôi gặp khó khăn khi tải dữ liệu trực tiếp. Vui lòng kiểm tra kết nối và thử lại.",
+  faq1q: "Tôi có thể kiểm tra xe trước khi mua không?", faq1a: "Có. Người mua có thể xem chi tiết tin đăng, gửi đề nghị và yêu cầu kiểm tra khi có sẵn qua CarNest.",
+  faq2q: "Xe tại kho có thể kiểm tra không?", faq2a: "Có. Xe tại kho có thể đặt lịch kiểm tra qua CarNest để quy trình rõ ràng và phối hợp tốt.",
+  faq3q: "Tôi có thể gửi đề nghị trực tiếp qua CarNest không?", faq3a: "Có. Người mua đã đăng nhập có thể gửi đề nghị trực tiếp trên các tin đăng đủ điều kiện qua trang chi tiết xe.",
+  faq4q: "CarNest có sở hữu các xe đăng trên nền tảng không?", faq4a: "Không. CarNest là nền tảng kết nối người mua và người bán tư nhân trừ khi có ghi rõ khác.",
+  faq5q: "Xe tại kho khác tin đăng tư nhân thế nào?", faq5a: "Xe tại kho được lưu tại CarNest và kiểm tra theo lịch phối hợp, còn tin đăng tư nhân do người bán tự quản lý.",
 };
 
 export type Dict = typeof en;
@@ -579,7 +612,10 @@ const SPEC_VALUES: Record<string, { zh: string; vi: string }> = {
   "SINGLE SPEED": { zh: "单速", vi: "Một cấp số" }, "SEMI-AUTOMATIC": { zh: "半自动", vi: "Bán tự động" },
   "PETROL": { zh: "汽油", vi: "Xăng" }, "DIESEL": { zh: "柴油", vi: "Dầu diesel" },
   "HYBRID": { zh: "混动", vi: "Hybrid" }, "PLUG-IN HYBRID": { zh: "插电混动", vi: "Hybrid sạc điện" },
-  "PHEV": { zh: "插电混动", vi: "Hybrid sạc điện" }, "ELECTRIC": { zh: "纯电", vi: "Điện" },
+  "PHEV": { zh: "插电混动", vi: "Hybrid sạc điện" }, "HEV": { zh: "混动", vi: "Hybrid" },
+  "BEV": { zh: "纯电", vi: "Điện" }, "MHEV": { zh: "轻混", vi: "Hybrid nhẹ" },
+  "HYBRID PETROL": { zh: "汽油混动", vi: "Hybrid xăng" }, "PETROL HYBRID": { zh: "汽油混动", vi: "Hybrid xăng" },
+  "DIESEL HYBRID": { zh: "柴油混动", vi: "Hybrid dầu diesel" }, "ELECTRIC VEHICLE": { zh: "纯电", vi: "Điện" }, "ELECTRIC": { zh: "纯电", vi: "Điện" },
   "EV": { zh: "纯电", vi: "Điện" }, "LPG": { zh: "液化石油气", vi: "Gas LPG" },
   "PETROL - PREMIUM ULP": { zh: "汽油（优质无铅）", vi: "Xăng cao cấp" },
   "UNLEADED": { zh: "无铅汽油", vi: "Xăng không chì" },
@@ -600,12 +636,14 @@ const SPEC_VALUES: Record<string, { zh: string; vi: string }> = {
   "GOLD": { zh: "金色", vi: "Vàng" }, "ORANGE": { zh: "橙色", vi: "Cam" },
   "YELLOW": { zh: "黄色", vi: "Vàng" }, "PURPLE": { zh: "紫色", vi: "Tím" },
   "PEARL WHITE": { zh: "珍珠白", vi: "Trắng ngọc trai" },
-  "FULL DEALER SERVICE HISTORY": { zh: "完整4S店保养记录", vi: "Lịch sử bảo dưỡng đầy đủ tại đại lý" },
-  "PARTIAL DEALER SERVICE HISTORY": { zh: "部分4S店保养记录", vi: "Lịch sử bảo dưỡng một phần tại đại lý" },
+  "FULL DEALER SERVICE HISTORY": { zh: "完整 4S 店保养记录", vi: "Lịch sử bảo dưỡng đầy đủ tại đại lý" },
+  "PARTIAL DEALER SERVICE HISTORY": { zh: "部分 4S 店保养记录", vi: "Lịch sử bảo dưỡng một phần tại đại lý" },
   "FULL SERVICE HISTORY": { zh: "完整保养记录", vi: "Lịch sử bảo dưỡng đầy đủ" },
   "PARTIAL SERVICE HISTORY": { zh: "部分保养记录", vi: "Lịch sử bảo dưỡng một phần" },
   "SERVICE HISTORY AVAILABLE": { zh: "有保养记录", vi: "Có lịch sử bảo dưỡng" },
   "NO SERVICE HISTORY": { zh: "无保养记录", vi: "Không có lịch sử bảo dưỡng" },
+  "CARNEST SECURE WAREHOUSE (INSPECTION BY APPOINTMENT)": { zh: "CarNest 安全仓库（预约看车）", vi: "Kho an toàn CarNest (xem xe theo lịch hẹn)" },
+  "PRIVATE LOCATION": { zh: "私人地点", vi: "Địa điểm riêng" },
   "PRIVATE SELLER": { zh: "私人卖家", vi: "Người bán tư nhân" },
   "DEALER": { zh: "车商", vi: "Đại lý" }
 };

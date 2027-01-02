@@ -1,5 +1,8 @@
+"use client";
+
 import { formatBuyerFacingConditionScore, getBuyerFacingConditionScores, hasBuyerFacingConditionSummary } from "@/lib/vehicle-public-report";
 import { Vehicle } from "@/types";
+import { useLang } from "@/lib/use-lang";
 
 function ScoreRow({
   label,
@@ -19,6 +22,7 @@ function ScoreRow({
 }
 
 export function ConditionSummaryPreview({ vehicle, compact = false }: { vehicle: Vehicle; compact?: boolean }) {
+  const { t } = useLang();
   const scores = getBuyerFacingConditionScores(vehicle.vehicleReportSummary);
   const hasSummary = hasBuyerFacingConditionSummary(vehicle);
 
@@ -30,15 +34,15 @@ export function ConditionSummaryPreview({ vehicle, compact = false }: { vehicle:
           : "rounded-[26px] border border-[#DCCDBA]/60 bg-[linear-gradient(180deg,#fffdf9_0%,#f7f1e7_100%)] p-5"
       }
     >
-      <p className={compact ? "text-sm font-semibold text-[#1F1F1D]" : "text-base font-semibold text-[#1F1F1D]"}>Vehicle Condition Summary</p>
+      <p className={compact ? "text-sm font-semibold text-[#1F1F1D]" : "text-base font-semibold text-[#1F1F1D]"}>{t.condSummaryTitle}</p>
       {hasSummary ? (
         <div className={compact ? "mt-3 space-y-2.5" : "mt-4 space-y-3"}>
-          <ScoreRow label="Exterior Condition" value={formatBuyerFacingConditionScore(scores.exterior)} compact={compact} />
-          <ScoreRow label="Interior Condition" value={formatBuyerFacingConditionScore(scores.interior)} compact={compact} />
+          <ScoreRow label={t.condExterior} value={formatBuyerFacingConditionScore(scores.exterior)} compact={compact} />
+          <ScoreRow label={t.condInterior} value={formatBuyerFacingConditionScore(scores.interior)} compact={compact} />
         </div>
       ) : (
         <p className={compact ? "mt-3 text-xs leading-5 text-[#6D6255]" : "mt-4 text-sm leading-6 text-[#6D6255]"}>
-          Please contact us to obtain the Vehicle Condition Summary.
+          {t.condContact}
         </p>
       )}
     </div>
