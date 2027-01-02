@@ -53,12 +53,12 @@ export default function Navbar() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0F0F0F]/95 text-[#F5F5F5] backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-black/5 bg-white/95 text-ink shadow-[0_1px_24px_rgba(10,15,20,0.04)] backdrop-blur">
       <div className="mx-auto max-w-7xl px-6">
         <div className="flex min-h-[72px] items-center justify-between gap-4 sm:gap-6">
           <Link
             href="/"
-            className="shrink-0 text-2xl font-black italic tracking-[0.11em] text-white transition duration-200 hover:scale-105 hover:opacity-80"
+            className="shrink-0 text-2xl font-black italic tracking-[0.11em] text-ink transition duration-200 hover:scale-105 hover:opacity-80"
             style={{
               transform: "skewX(8deg) scaleY(0.85)"
             }}
@@ -68,14 +68,14 @@ export default function Navbar() {
           <div className="flex items-center gap-3 lg:hidden">
             <Link
               href="/sell"
-              className="rounded-full border border-[#C6A87D]/28 bg-white/8 px-4 py-2 text-sm font-medium text-white transition hover:border-[#C6A87D]/45 hover:bg-white/12"
+              className="rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze"
             >
               Sell Your Car
             </Link>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((current) => !current)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/6 text-white transition hover:border-[#C6A87D]/45 hover:text-[#C6A87D]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink/10 bg-white text-ink transition hover:border-bronze hover:text-bronze"
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
@@ -95,16 +95,16 @@ export default function Navbar() {
           <div className="hidden items-center gap-4 lg:flex">
             {appUser ? (
               <details className="relative">
-                <summary className="list-none rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-[#F5F5F5] transition hover:border-[#C6A87D] hover:text-[#C6A87D] [&::-webkit-details-marker]:hidden">
+                <summary className="list-none rounded-full border border-ink/15 px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze [&::-webkit-details-marker]:hidden">
                   {userLabel}
                 </summary>
-                <div className="absolute right-0 z-[60] mt-2 w-56 overflow-hidden rounded-[22px] border border-white/10 bg-[#121212] shadow-2xl">
+                <div className="absolute right-0 z-[60] mt-2 w-56 overflow-hidden rounded-[22px] border border-ink/5 bg-white shadow-2xl">
                   {accountLinks.map((link, index) => (
                     <Link
                       key={link.href}
                       href={link.href}
-                      className={`block px-4 py-3 text-sm text-[#F5F5F5]/84 transition hover:bg-white/5 hover:text-[#C6A87D] ${
-                        index < accountLinks.length - 1 ? "border-b border-white/5" : ""
+                      className={`block px-4 py-3 text-sm text-ink/75 transition hover:bg-[#F8F6F1] hover:text-bronze ${
+                        index < accountLinks.length - 1 ? "border-b border-ink/5" : ""
                       }`}
                     >
                       {link.label}
@@ -113,14 +113,14 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={() => void handleLogout()}
-                    className="block w-full border-t border-white/5 px-4 py-3 text-left text-sm text-[#F5F5F5]/84 transition hover:bg-white/5 hover:text-[#C6A87D]"
+                    className="block w-full border-t border-ink/5 px-4 py-3 text-left text-sm text-ink/75 transition hover:bg-[#F8F6F1] hover:text-bronze"
                   >
                     Logout
                   </button>
                 </div>
               </details>
             ) : (
-              <Link href="/login" className="rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-[#F5F5F5] transition hover:border-[#C6A87D] hover:text-[#C6A87D]">
+              <Link href="/login" className="rounded-full border border-ink/15 px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze">
                 Login
               </Link>
             )}
@@ -136,8 +136,8 @@ export default function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "shrink-0 pb-2 transition hover:text-[#C6A87D]",
-                  active ? "border-b border-[#C6A87D] text-[#C6A87D]" : "text-[#F5F5F5]/84"
+                  "shrink-0 pb-2 transition hover:text-bronze",
+                  active ? "border-b-2 border-bronze text-ink font-medium" : "text-ink/65"
                 )}
               >
                 {link.label}
@@ -147,7 +147,7 @@ export default function Navbar() {
         </nav>
 
         {mobileMenuOpen ? (
-          <div className="border-t border-white/8 py-4 lg:hidden">
+          <div className="border-t border-ink/5 py-4 lg:hidden">
             <div className="grid gap-2">
               {NAV_LINKS.filter((link) => link.href !== "/sell").map((link) => {
                 const active = pathname === link.href;
@@ -157,7 +157,7 @@ export default function Navbar() {
                     href={link.href}
                     className={cn(
                       "rounded-[18px] px-4 py-3 text-sm font-medium transition",
-                      active ? "bg-white/10 text-[#C6A87D]" : "bg-white/[0.03] text-white/88 hover:bg-white/[0.06] hover:text-[#C6A87D]"
+                      active ? "bg-[#F5F1EA] text-bronze" : "bg-[#F8F6F1] text-ink/80 hover:bg-[#F5F1EA] hover:text-bronze"
                     )}
                   >
                     {link.label}
@@ -165,16 +165,16 @@ export default function Navbar() {
                 );
               })}
             </div>
-            <div className="mt-4 rounded-[22px] border border-white/8 bg-white/[0.03] p-4">
+            <div className="mt-4 rounded-[22px] border border-ink/5 bg-[#F8F6F1] p-4">
               {appUser ? (
                 <>
-                  <p className="text-xs uppercase tracking-[0.22em] text-[#C6A87D]">{userLabel}</p>
+                  <p className="text-xs uppercase tracking-[0.22em] text-bronze">{userLabel}</p>
                   <div className="mt-3 grid gap-2">
                     {mobileAccountLinks.map((link) => (
                       <Link
                         key={link.href}
                         href={link.href}
-                        className="rounded-[16px] px-3 py-2.5 text-sm text-white/84 transition hover:bg-white/[0.05] hover:text-[#C6A87D]"
+                        className="rounded-[16px] px-3 py-2.5 text-sm text-ink/75 transition hover:bg-white hover:text-bronze"
                       >
                         {link.label}
                       </Link>
@@ -182,7 +182,7 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={() => void handleLogout()}
-                      className="rounded-[16px] px-3 py-2.5 text-left text-sm text-white/84 transition hover:bg-white/[0.05] hover:text-[#C6A87D]"
+                      className="rounded-[16px] px-3 py-2.5 text-left text-sm text-ink/75 transition hover:bg-white hover:text-bronze"
                     >
                       Logout
                     </button>
@@ -192,13 +192,13 @@ export default function Navbar() {
                 <div className="flex flex-wrap gap-3">
                   <Link
                     href="/login"
-                    className="rounded-full border border-white/15 px-4 py-2 text-sm font-medium text-white transition hover:border-[#C6A87D] hover:text-[#C6A87D]"
+                    className="rounded-full border border-ink/15 px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze"
                   >
                     Login
                   </Link>
                   <Link
                     href="/login?mode=register"
-                    className="rounded-full border border-[#C6A87D]/28 bg-white/8 px-4 py-2 text-sm font-medium text-white transition hover:border-[#C6A87D]/45 hover:bg-white/12"
+                    className="rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze"
                   >
                     Create account
                   </Link>
