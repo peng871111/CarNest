@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { InventoryBrowser } from "@/components/vehicles/inventory-browser";
 import { listPublishedVehicles } from "@/lib/data";
+import { getServerDict } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ const INVENTORY_FAQS = [
 ];
 
 export default async function InventoryPage() {
+  const { t } = await getServerDict();
   const { vehicles, source, error } = await listPublishedVehicles();
   const faqStructuredData = {
     "@context": "https://schema.org",
@@ -57,12 +59,12 @@ export default async function InventoryPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData) }}
       />
       <div className="mb-10">
-        <p className="text-sm uppercase tracking-[0.35em] text-bronze">Inventory</p>
-        <h1 className="mt-3 font-display text-5xl text-ink">Discover listed vehicles</h1>
+        <p className="text-sm uppercase tracking-[0.35em] text-bronze">{t.invKicker}</p>
+        <h1 className="mt-3 font-display text-5xl text-ink">{t.invTitle}</h1>
         <p className="mt-4 max-w-2xl text-ink/65">
-          All vehicles are privately owned.
+          {t.invSub1}
           <br />
-          We help arrange the inspection. You deal directly with the owner if you proceed.
+          {t.invSub2}
         </p>
       </div>
       {error ? (

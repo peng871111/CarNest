@@ -6,37 +6,62 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { NAV_LINKS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+import { DICTIONARIES, LANGS, LANG_COOKIE, normalizeLang, type Lang } from "@/lib/i18n";
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { appUser, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [lang, setLang] = useState<Lang>("en");
+  const t = DICTIONARIES[lang];
+  const navLabel = (href: string, fallback: string) =>
+    ({ "/": t.navHome, "/inventory": t.navBrowse, "/sold": t.navSold, "/community": t.navCommunity, "/sell": t.navSell, "/about": t.navAbout, "/how-it-works": t.navHow, "/faq": t.navFaq, "/contact": t.navContact } as Record<string,string>)[href] ?? fallback;
+  useEffect(() => {
+    const cookie = document.cookie.split("; ").find((row) => row.startsWith(`${LANG_COOKIE}=`))?.split("=")[1];
+    setLang(normalizeLang(cookie ?? window.localStorage.getItem(LANG_COOKIE)));
+  }, []);
+  const switchLang = (next: Lang) => {
+    setLang(next);
+    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    window.localStorage.setItem(LANG_COOKIE, next);
+    router.refresh();
+  };
+  const languageSwitcher = (
+    <div className="flex items-center gap-1 text-sm" aria-label="Language">
+      {LANGS.map((item) => (
+        <button key={item.code} type="button" onClick={() => switchLang(item.code)} aria-pressed={lang === item.code}
+          className={cn("rounded-full px-2.5 py-1 transition hover:text-bronze", lang === item.code ? "bg-[#F5F1EA] font-semibold text-bronze" : "text-ink/60")}>
+          {item.label}
+        </button>
+      ))}
+    </div>
+  );
 
   const userLabel = appUser ? (appUser.role === "admin" || appUser.role === "super_admin" ? "Admin" : appUser.displayName) : "";
   const isAdminUser = appUser?.role === "admin" || appUser?.role === "super_admin";
   const accountLinks = appUser
     ? isAdminUser
       ? [
-          { href: "/admin", label: "Dashboard" },
-          { href: "/admin/inspections", label: "Inspections" },
-          { href: "/dashboard/settings", label: "Account Settings" }
+          { href: "/admin", label: t.navDashboard },
+          { href: "/admin/inspections", label: t.navInspections },
+          { href: "/dashboard/settings", label: t.navAccountSettings }
         ]
       : [
-          { href: "/seller/vehicles", label: "My Vehicles" },
-          { href: "/dashboard/saved", label: "Saved Vehicles" },
-          ...(appUser.role === "seller" ? [{ href: "/seller/offers", label: "Offers on My Cars" }] : []),
-          { href: "/dashboard/offers", label: "My Offers to Sellers" },
-          { href: "/dashboard/settings", label: "Account Settings" }
+          { href: "/seller/vehicles", label: t.navMyVehicles },
+          { href: "/dashboard/saved", label: t.navSaved },
+          ...(appUser.role === "seller" ? [{ href: "/seller/offers", label: t.navOffersOnMyCars }] : []),
+          { href: "/dashboard/offers", label: t.navMyOffers },
+          { href: "/dashboard/settings", label: t.navAccountSettings }
         ]
     : [];
   const mobileAccountLinks = appUser
     ? isAdminUser
       ? [
-          { href: "/admin", label: "Dashboard" },
+          { href: "/admin", label: t.navDashboard },
           { href: "/admin/vehicles", label: "Vehicles" },
           { href: "/admin/customers", label: "Customers" },
           { href: "/admin/warehouse-intake", label: "Storage Contracts" },
-          { href: "/dashboard/settings", label: "Account Settings" }
+          { href: "/dashboard/settings", label: t.navAccountSettings }
         ]
       : accountLinks
     : [];
@@ -70,7 +95,7 @@ export default function Navbar() {
               href="/sell"
               className="rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze"
             >
-              Sell Your Car
+              {t.navSell}
             </Link>
             <button
               type="button"
@@ -93,6 +118,7 @@ export default function Navbar() {
             </button>
           </div>
           <div className="hidden items-center gap-4 lg:flex">
+            {languageSwitcher}
             {appUser ? (
               <details className="relative">
                 <summary className="list-none rounded-full border border-ink/15 px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze [&::-webkit-details-marker]:hidden">
@@ -107,22 +133,18 @@ export default function Navbar() {
                         index < accountLinks.length - 1 ? "border-b border-ink/5" : ""
                       }`}
                     >
-                      {link.label}
+                      {navLabel(link.href, link.label)}
                     </Link>
                   ))}
                   <button
                     type="button"
                     onClick={() => void handleLogout()}
                     className="block w-full border-t border-ink/5 px-4 py-3 text-left text-sm text-ink/75 transition hover:bg-[#F8F6F1] hover:text-bronze"
-                  >
-                    Logout
-                  </button>
+                  >{t.navLogout}</button>
                 </div>
               </details>
             ) : (
-              <Link href="/login" className="rounded-full border border-ink/15 px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze">
-                Login
-              </Link>
+              <Link href="/login" className="rounded-full border border-ink/15 px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze">{t.navLogin}</Link>
             )}
           </div>
         </div>
@@ -140,7 +162,7 @@ export default function Navbar() {
                   active ? "border-b-2 border-bronze text-ink font-medium" : "text-ink/65"
                 )}
               >
-                {link.label}
+                {navLabel(link.href, link.label)}
               </Link>
             );
           })}
@@ -148,6 +170,7 @@ export default function Navbar() {
 
         {mobileMenuOpen ? (
           <div className="border-t border-ink/5 py-4 lg:hidden">
+            <div className="mb-3 flex justify-center">{languageSwitcher}</div>
             <div className="grid gap-2">
               {NAV_LINKS.filter((link) => link.href !== "/sell").map((link) => {
                 const active = pathname === link.href;
@@ -160,7 +183,7 @@ export default function Navbar() {
                       active ? "bg-[#F5F1EA] text-bronze" : "bg-[#F8F6F1] text-ink/80 hover:bg-[#F5F1EA] hover:text-bronze"
                     )}
                   >
-                    {link.label}
+                    {navLabel(link.href, link.label)}
                   </Link>
                 );
               })}
@@ -176,16 +199,14 @@ export default function Navbar() {
                         href={link.href}
                         className="rounded-[16px] px-3 py-2.5 text-sm text-ink/75 transition hover:bg-white hover:text-bronze"
                       >
-                        {link.label}
+                        {navLabel(link.href, link.label)}
                       </Link>
                     ))}
                     <button
                       type="button"
                       onClick={() => void handleLogout()}
                       className="rounded-[16px] px-3 py-2.5 text-left text-sm text-ink/75 transition hover:bg-white hover:text-bronze"
-                    >
-                      Logout
-                    </button>
+                    >{t.navLogout}</button>
                   </div>
                 </>
               ) : (
@@ -193,15 +214,11 @@ export default function Navbar() {
                   <Link
                     href="/login"
                     className="rounded-full border border-ink/15 px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze"
-                  >
-                    Login
-                  </Link>
+                  >{t.navLogin}</Link>
                   <Link
                     href="/login?mode=register"
                     className="rounded-full border border-ink/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-bronze hover:text-bronze"
-                  >
-                    Create account
-                  </Link>
+                  >{t.navCreate}</Link>
                 </div>
               )}
             </div>

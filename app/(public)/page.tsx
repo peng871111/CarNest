@@ -7,12 +7,13 @@ import { getPublicSoldVehicles, listPublishedVehicles } from "@/lib/data";
 import { getPublicVehicleLocation, getVehicleImage } from "@/lib/permissions";
 import { buildAbsoluteUrl, getVehiclePath } from "@/lib/seo";
 import { formatCurrency } from "@/lib/utils";
+import { getServerDict } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "CarNest | Buy and sell cars with confidence"
+    absolute: "CarNest | {t.heroTitle}"
   },
   description:
     "Helping sellers save time and buyers find cars they can trust. Browse quality vehicles, make offers, and request inspections on CarNest.",
@@ -35,20 +36,6 @@ export const metadata: Metadata = {
   }
 };
 
-const QUICK_CHIPS = [
-  { label: "All cars", href: "/inventory" },
-  { label: "SUVs", href: "/inventory" },
-  { label: "Electric & hybrid", href: "/inventory" },
-  { label: "Under $40,000", href: "/inventory" },
-  { label: "Recently sold", href: "/sold" }
-] as const;
-
-const TRUST_FEATURES = [
-  "CarNest Verified",
-  "Vehicle Condition Summary",
-  "Direct Owner Transactions",
-  "No Hidden Costs"
-] as const;
 
 // Real Google reviews for CarNest, fetched 2 Jan 2027. Short quotes only.
 // Business address is intentionally not shown anywhere in this section.
@@ -93,6 +80,15 @@ function Stars() {
 }
 
 export default async function HomePage() {
+  const { t } = await getServerDict();
+  const QUICK_CHIPS = [
+    { label: t.chipAll, href: "/inventory" },
+    { label: t.chipSuv, href: "/inventory" },
+    { label: t.chipEv, href: "/inventory" },
+    { label: t.chipUnder40, href: "/inventory" },
+    { label: t.chipSold, href: "/sold" }
+  ];
+  const TRUST_FEATURES = [t.trustVerified, t.trustCondition, t.trustDirect, t.trustNoHidden];
   const { vehicles: soldVehicles } = await getPublicSoldVehicles();
   const { vehicles: recentVehicles } = await listPublishedVehicles();
   const featuredVehicles = recentVehicles.slice(0, 6);
@@ -118,26 +114,26 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 pb-14 pt-14 md:pt-20 lg:grid-cols-2">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">
-              Melbourne&apos;s trusted car marketplace
+              {t.heroKicker}
             </p>
             <h1 className="mt-5 text-5xl font-semibold leading-[1.02] tracking-[-0.03em] md:text-6xl">
               Buy and sell cars with confidence
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-ink/65">
-              Verified listings, condition summaries and direct owner transactions. No fuss, no hidden costs.
+              {t.heroSub}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/inventory"
                 className="rounded-full bg-ink px-8 py-4 text-base font-semibold text-white transition hover:-translate-y-0.5 hover:bg-black"
               >
-                Browse cars
+                {t.browseCars}
               </Link>
               <Link
                 href="/sell"
                 className="rounded-full border border-ink/20 bg-white px-8 py-4 text-base font-semibold text-ink transition hover:-translate-y-0.5 hover:border-bronze hover:text-bronze"
               >
-                Sell your car
+                {t.sellYourCar}
               </Link>
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
@@ -159,7 +155,7 @@ export default async function HomePage() {
             >
               <Stars />
               <span>
-                <strong className="text-ink">5.0 on Google</strong> · 52 reviews
+                <strong className="text-ink">5.0 {t.onGoogle}</strong> · 52 {t.reviews}
               </span>
             </a>
           </div>
@@ -181,7 +177,7 @@ export default async function HomePage() {
               </div>
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-[linear-gradient(180deg,transparent,rgba(10,15,20,0.72))] p-6 text-white">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.24em] text-white/75">Featured listing</p>
+                  <p className="text-xs uppercase tracking-[0.24em] text-white/75">{t.featuredListing}</p>
                   <p className="mt-1 text-xl font-semibold">
                     {heroVehicle.year} {heroVehicle.make} {heroVehicle.model}
                   </p>
@@ -208,11 +204,11 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-6 py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">For sale now</p>
-              <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">Featured listings</h2>
+              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">{t.forSaleNow}</p>
+              <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">{t.featuredListings}</h2>
             </div>
             <Link href="/inventory" className="text-sm font-semibold text-bronze transition hover:text-ink">
-              View all cars →
+              {t.viewAllCars} →
             </Link>
           </div>
 
@@ -248,11 +244,11 @@ export default async function HomePage() {
 
           <div className="mt-20 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">Sold with CarNest</p>
-              <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">Recently sold</h2>
+              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">{t.soldWith}</p>
+              <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">{t.recentlySold}</h2>
             </div>
             <Link href="/sold" className="text-sm font-semibold text-bronze transition hover:text-ink">
-              View sold cars →
+              {t.viewSoldCars} →
             </Link>
           </div>
 
@@ -271,7 +267,7 @@ export default async function HomePage() {
                     className="object-cover object-center transition duration-500 group-hover:scale-[1.04]"
                   />
                   <span className="absolute left-4 top-4 rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-white">
-                    Sold
+                    {t.soldBadge}
                   </span>
                   <ImageWatermark />
                 </div>
@@ -291,11 +287,11 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">Google reviews</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">{t.googleReviews}</p>
               <h2 className="mt-3 flex flex-wrap items-center gap-3 text-4xl font-semibold tracking-[-0.03em]">
                 5.0 <Stars />
               </h2>
-              <p className="mt-2 text-ink/60">From 52 reviews on Google</p>
+              <p className="mt-2 text-ink/60">{t.fromReviews}</p>
             </div>
             <a
               href={GOOGLE_REVIEWS_URL}
@@ -303,7 +299,7 @@ export default async function HomePage() {
               rel="noreferrer"
               className="text-sm font-semibold text-bronze transition hover:text-ink"
             >
-              Read all reviews on Google →
+              {t.readAllReviews} →
             </a>
           </div>
         </div>
@@ -320,7 +316,7 @@ export default async function HomePage() {
                 <blockquote className="mt-4 leading-7 text-ink/80">“{review.quote}”</blockquote>
                 <figcaption className="mt-5 flex items-center justify-between text-sm">
                   <span className="font-semibold">{review.name}</span>
-                  <span className="text-ink/45">via Google</span>
+                  <span className="text-ink/45">{t.viaGoogle}</span>
                 </figcaption>
               </figure>
             ))}
@@ -335,12 +331,12 @@ export default async function HomePage() {
           <section className="mt-16 overflow-hidden rounded-[32px] bg-ink text-white">
             <div className="grid gap-8 px-6 py-10 md:grid-cols-[minmax(0,1.1fr)_auto] md:items-center md:px-12 md:py-14">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[#D8C4AA]">Ready to sell your car?</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[#D8C4AA]">{t.readyToSell}</p>
                 <h2 className="mt-4 max-w-2xl text-4xl font-semibold tracking-[-0.03em] md:text-5xl">
-                  List your car for free today
+                  {t.listFree}
                 </h2>
                 <p className="mt-4 max-w-xl leading-7 text-white/65">
-                  Reach serious buyers with a listing experience built for trust, speed and direct owner conversations.
+                  {t.listFreeSub}
                 </p>
               </div>
               <div className="flex flex-col items-start gap-3 md:items-center">
@@ -348,9 +344,9 @@ export default async function HomePage() {
                   href="/sell"
                   className="rounded-full bg-white px-8 py-4 text-base font-semibold text-ink transition hover:-translate-y-0.5"
                 >
-                  List my car
+                  {t.listMyCar}
                 </Link>
-                <p className="text-sm text-white/55">Quick. Easy. Effective.</p>
+                <p className="text-sm text-white/55">{t.quickEasy}</p>
               </div>
             </div>
           </section>
