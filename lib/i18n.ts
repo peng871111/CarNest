@@ -45,7 +45,37 @@ const en = {
   invSub1: "All vehicles are privately owned.",
   invSub2: "We help arrange the inspection. You deal directly with the owner if you proceed.",
   soldKicker: "Cars Sold Through CarNest", soldTitle: "Cars Sold Through CarNest",
-  soldSub: "A selection of vehicles successfully sold through the CarNest platform."
+  soldSub: "A selection of vehicles successfully sold through the CarNest platform.",
+  specListingMode: "Current listing mode", specYear: "Year", specMake: "Make", specModel: "Model",
+  specVariant: "Variant", specPrice: "Price", specMileage: "Mileage", specRegistration: "Registration",
+  specVin: "VIN", specTransmission: "Transmission", specFuel: "Fuel type", specDrivetrain: "Drivetrain",
+  specBody: "Body type", specColour: "Colour", specServiceHistory: "Service history", specKeys: "Keys",
+  specRegoExpiry: "Rego expiry", specSellerSuburb: "Seller suburb", specPostcode: "Postcode",
+  specSellerState: "Seller state", specVehicleId: "Vehicle ID", listingDetails: "Listing details",
+  backToInventory: "Back to inventory", askingPrice: "Asking price", privateSale: "Private sale",
+  privateSaleLine1: "CarNest helps arrange the inspection and enquiries",
+  privateSaleLine2: "You deal directly with the owner if you proceed",
+  sellerMgmtStatus: "Seller and management status", warehouseManaged: "Warehouse managed",
+  privateSellerManaged: "Private seller-managed", trustWarehouse: "Stored at CarNest warehouse",
+  trustInspection: "Inspection available", trustPresented: "Better presented vehicle",
+  trustPrivateSeller: "Private seller", trustSellerManaged: "Seller-managed vehicle",
+  descriptionHeading: "Description", managementStatus: "Management Status",
+  carnestManagedVehicle: "CarNest Managed Vehicle",
+  carnestManagedText: "This vehicle is managed through CarNest's vehicle presentation and enquiry workflow.",
+  sellerTrust: "Seller trust", sellerInfo: "Seller information", sellerType: "Seller type",
+  memberSince: "Member since", vehiclesSoldThrough: "Vehicles sold through CarNest",
+  sellerPrivacy: "Seller contact details stay private. Communication and inspection coordination remain managed through the platform workflow in",
+  noPressure: "No pressure — we help arrange the inspection",
+  whyCarnest: "Why CarNest?", why1: "Private sale — no dealer involvement",
+  why2: "We help organise inspections to save your time", why3: "All offers go directly to the owner",
+  why4: "No hidden fees", moreKicker: "More vehicles to explore",
+  moreTitle: "Continue browsing similar cars", browseAllVehicles: "Browse all vehicles",
+  viewListing: "View listing", privateOffer: "Private offer", dealerOffer: "Dealer offer",
+  summaryWarehouse1: "Available for inspection at CarNest Warehouse",
+  summaryWarehouse2: "Detailed location provided after viewing approval",
+  summarySellerSuburb: "Seller suburb", summaryPrivateLocation: "Private location",
+  summaryNoAddress: "No exact address displayed",
+  warehouseVehicle: "Warehouse Vehicle", onlineListing: "Online Listing"
 };
 
 const zh: typeof en = {
@@ -78,7 +108,37 @@ const zh: typeof en = {
   invSub1: "所有车辆均为私人车主所有。",
   invSub2: "我们协助安排验车，决定购买后您与车主直接交易。",
   soldKicker: "通过 CarNest 售出的车辆", soldTitle: "通过 CarNest 售出的车辆",
-  soldSub: "精选通过 CarNest 平台成功售出的车辆。"
+  soldSub: "精选通过 CarNest 平台成功售出的车辆。",
+  specListingMode: "上架方式", specYear: "年份", specMake: "品牌", specModel: "车型",
+  specVariant: "版本", specPrice: "价格", specMileage: "里程", specRegistration: "车牌",
+  specVin: "车架号 VIN", specTransmission: "变速箱", specFuel: "燃油类型", specDrivetrain: "驱动方式",
+  specBody: "车身类型", specColour: "颜色", specServiceHistory: "保养记录", specKeys: "钥匙",
+  specRegoExpiry: "注册到期", specSellerSuburb: "卖家区域", specPostcode: "邮编",
+  specSellerState: "卖家州", specVehicleId: "车辆编号", listingDetails: "车辆详情",
+  backToInventory: "返回在售车辆", askingPrice: "售价", privateSale: "私人出售",
+  privateSaleLine1: "CarNest 协助安排验车与咨询",
+  privateSaleLine2: "决定购买后您与车主直接交易",
+  sellerMgmtStatus: "卖家与管理状态", warehouseManaged: "仓库托管",
+  privateSellerManaged: "私人卖家自理", trustWarehouse: "存放在 CarNest 仓库",
+  trustInspection: "可预约验车", trustPresented: "车辆展示更完善",
+  trustPrivateSeller: "私人卖家", trustSellerManaged: "卖家自行管理车辆",
+  descriptionHeading: "车辆描述", managementStatus: "管理状态",
+  carnestManagedVehicle: "CarNest 托管车辆",
+  carnestManagedText: "此车辆通过 CarNest 的展示与咨询流程进行管理。",
+  sellerTrust: "卖家信任", sellerInfo: "卖家信息", sellerType: "卖家类型",
+  memberSince: "注册时间", vehiclesSoldThrough: "通过 CarNest 售出的车辆",
+  sellerPrivacy: "卖家联系方式保密。沟通与验车协调通过平台流程进行，地点：",
+  noPressure: "无压力购买，我们协助安排验车",
+  whyCarnest: "为什么选择 CarNest？", why1: "私人出售，无车商介入",
+  why2: "我们协助安排验车，节省您的时间", why3: "所有出价直接传达给车主",
+  why4: "无隐藏费用", moreKicker: "更多车辆",
+  moreTitle: "继续浏览类似车辆", browseAllVehicles: "浏览全部车辆",
+  viewListing: "查看车辆", privateOffer: "私人出价", dealerOffer: "车商出价",
+  summaryWarehouse1: "可在 CarNest 仓库预约验车",
+  summaryWarehouse2: "详细地址在看车申请批准后提供",
+  summarySellerSuburb: "卖家区域", summaryPrivateLocation: "私人地点",
+  summaryNoAddress: "不显示确切地址",
+  warehouseVehicle: "仓库车辆", onlineListing: "线上上架"
 };
 
 const vi: typeof en = {
@@ -111,11 +171,89 @@ const vi: typeof en = {
   invSub1: "Tất cả xe đều thuộc sở hữu tư nhân.",
   invSub2: "Chúng tôi hỗ trợ sắp xếp kiểm tra xe. Bạn giao dịch trực tiếp với chủ xe nếu quyết định mua.",
   soldKicker: "Xe đã bán qua CarNest", soldTitle: "Xe đã bán qua CarNest",
-  soldSub: "Một số xe đã bán thành công qua nền tảng CarNest."
+  soldSub: "Một số xe đã bán thành công qua nền tảng CarNest.",
+  specListingMode: "Hình thức đăng bán", specYear: "Năm", specMake: "Hãng", specModel: "Mẫu xe",
+  specVariant: "Phiên bản", specPrice: "Giá", specMileage: "Số km", specRegistration: "Biển số",
+  specVin: "Số VIN", specTransmission: "Hộp số", specFuel: "Nhiên liệu", specDrivetrain: "Dẫn động",
+  specBody: "Kiểu thân xe", specColour: "Màu sắc", specServiceHistory: "Lịch sử bảo dưỡng", specKeys: "Chìa khóa",
+  specRegoExpiry: "Hạn đăng ký", specSellerSuburb: "Khu vực người bán", specPostcode: "Mã bưu điện",
+  specSellerState: "Bang của người bán", specVehicleId: "Mã xe", listingDetails: "Chi tiết xe",
+  backToInventory: "Quay lại danh sách xe", askingPrice: "Giá bán", privateSale: "Bán tư nhân",
+  privateSaleLine1: "CarNest hỗ trợ sắp xếp kiểm tra xe và tư vấn",
+  privateSaleLine2: "Bạn giao dịch trực tiếp với chủ xe nếu quyết định mua",
+  sellerMgmtStatus: "Trạng thái người bán và quản lý", warehouseManaged: "Quản lý tại kho",
+  privateSellerManaged: "Người bán tự quản lý", trustWarehouse: "Lưu tại kho CarNest",
+  trustInspection: "Có thể kiểm tra xe", trustPresented: "Xe được trình bày tốt hơn",
+  trustPrivateSeller: "Người bán tư nhân", trustSellerManaged: "Xe do người bán quản lý",
+  descriptionHeading: "Mô tả", managementStatus: "Trạng thái quản lý",
+  carnestManagedVehicle: "Xe do CarNest quản lý",
+  carnestManagedText: "Xe này được quản lý qua quy trình trình bày và tư vấn của CarNest.",
+  sellerTrust: "Độ tin cậy người bán", sellerInfo: "Thông tin người bán", sellerType: "Loại người bán",
+  memberSince: "Thành viên từ", vehiclesSoldThrough: "Số xe đã bán qua CarNest",
+  sellerPrivacy: "Thông tin liên hệ của người bán được giữ riêng tư. Trao đổi và sắp xếp kiểm tra xe qua nền tảng tại",
+  noPressure: "Không áp lực, chúng tôi hỗ trợ sắp xếp kiểm tra xe",
+  whyCarnest: "Vì sao chọn CarNest?", why1: "Bán tư nhân, không qua đại lý",
+  why2: "Chúng tôi hỗ trợ sắp xếp kiểm tra xe để tiết kiệm thời gian", why3: "Mọi đề nghị đều gửi trực tiếp cho chủ xe",
+  why4: "Không phí ẩn", moreKicker: "Thêm xe để xem",
+  moreTitle: "Tiếp tục xem các xe tương tự", browseAllVehicles: "Xem tất cả xe",
+  viewListing: "Xem xe", privateOffer: "Đề nghị tư nhân", dealerOffer: "Đề nghị đại lý",
+  summaryWarehouse1: "Có thể kiểm tra xe tại kho CarNest",
+  summaryWarehouse2: "Địa chỉ chi tiết được cung cấp sau khi lịch xem xe được duyệt",
+  summarySellerSuburb: "Khu vực người bán", summaryPrivateLocation: "Địa điểm riêng tư",
+  summaryNoAddress: "Không hiển thị địa chỉ chính xác",
+  warehouseVehicle: "Xe tại kho", onlineListing: "Đăng bán trực tuyến"
 };
 
 export type Dict = typeof en;
 export const DICTIONARIES: Record<Lang, Dict> = { en, zh, vi };
 export function getDict(lang: Lang): Dict {
   return DICTIONARIES[lang];
+}
+
+// Known spec enum values (stored uppercase/free text). Unknown values fall back to original.
+const SPEC_VALUES: Record<string, { zh: string; vi: string }> = {
+  "AUTOMATIC": { zh: "自动挡", vi: "Số tự động" }, "AUTO": { zh: "自动挡", vi: "Số tự động" },
+  "AT": { zh: "自动挡", vi: "Số tự động" }, "MANUAL": { zh: "手动挡", vi: "Số sàn" },
+  "MT": { zh: "手动挡", vi: "Số sàn" }, "CVT": { zh: "CVT 无级变速", vi: "Hộp số CVT" },
+  "DCT": { zh: "双离合", vi: "Ly hợp kép" }, "PDK": { zh: "PDK 双离合", vi: "PDK ly hợp kép" },
+  "SINGLE SPEED": { zh: "单速", vi: "Một cấp số" }, "SEMI-AUTOMATIC": { zh: "半自动", vi: "Bán tự động" },
+  "PETROL": { zh: "汽油", vi: "Xăng" }, "DIESEL": { zh: "柴油", vi: "Dầu diesel" },
+  "HYBRID": { zh: "混动", vi: "Hybrid" }, "PLUG-IN HYBRID": { zh: "插电混动", vi: "Hybrid sạc điện" },
+  "PHEV": { zh: "插电混动", vi: "Hybrid sạc điện" }, "ELECTRIC": { zh: "纯电", vi: "Điện" },
+  "EV": { zh: "纯电", vi: "Điện" }, "LPG": { zh: "液化石油气", vi: "Gas LPG" },
+  "PETROL - PREMIUM ULP": { zh: "汽油（优质无铅）", vi: "Xăng cao cấp" },
+  "UNLEADED": { zh: "无铅汽油", vi: "Xăng không chì" },
+  "AWD": { zh: "四轮驱动", vi: "Dẫn động bốn bánh" }, "4WD": { zh: "四轮驱动", vi: "Dẫn động bốn bánh" },
+  "FWD": { zh: "前轮驱动", vi: "Dẫn động cầu trước" }, "RWD": { zh: "后轮驱动", vi: "Dẫn động cầu sau" },
+  "2WD": { zh: "两轮驱动", vi: "Dẫn động hai bánh" },
+  "SUV": { zh: "SUV", vi: "SUV" }, "SEDAN": { zh: "轿车", vi: "Sedan" },
+  "HATCHBACK": { zh: "两厢车", vi: "Hatchback" }, "HATCH": { zh: "两厢车", vi: "Hatchback" },
+  "COUPE": { zh: "双门轿跑", vi: "Coupe" }, "CONVERTIBLE": { zh: "敞篷车", vi: "Xe mui trần" },
+  "WAGON": { zh: "旅行车", vi: "Xe wagon" }, "UTE": { zh: "皮卡 Ute", vi: "Bán tải Ute" },
+  "VAN": { zh: "厢式车", vi: "Xe van" }, "PEOPLE MOVER": { zh: "MPV", vi: "Xe MPV" },
+  "CAB CHASSIS": { zh: "底盘驾驶室", vi: "Khung gầm cabin" },
+  "WHITE": { zh: "白色", vi: "Trắng" }, "BLACK": { zh: "黑色", vi: "Đen" },
+  "GREY": { zh: "灰色", vi: "Xám" }, "GRAY": { zh: "灰色", vi: "Xám" },
+  "SILVER": { zh: "银色", vi: "Bạc" }, "BLUE": { zh: "蓝色", vi: "Xanh dương" },
+  "RED": { zh: "红色", vi: "Đỏ" }, "GREEN": { zh: "绿色", vi: "Xanh lá" },
+  "BROWN": { zh: "棕色", vi: "Nâu" }, "BEIGE": { zh: "米色", vi: "Be" },
+  "GOLD": { zh: "金色", vi: "Vàng" }, "ORANGE": { zh: "橙色", vi: "Cam" },
+  "YELLOW": { zh: "黄色", vi: "Vàng" }, "PURPLE": { zh: "紫色", vi: "Tím" },
+  "PEARL WHITE": { zh: "珍珠白", vi: "Trắng ngọc trai" },
+  "FULL DEALER SERVICE HISTORY": { zh: "完整4S店保养记录", vi: "Lịch sử bảo dưỡng đầy đủ tại đại lý" },
+  "PARTIAL DEALER SERVICE HISTORY": { zh: "部分4S店保养记录", vi: "Lịch sử bảo dưỡng một phần tại đại lý" },
+  "FULL SERVICE HISTORY": { zh: "完整保养记录", vi: "Lịch sử bảo dưỡng đầy đủ" },
+  "PARTIAL SERVICE HISTORY": { zh: "部分保养记录", vi: "Lịch sử bảo dưỡng một phần" },
+  "SERVICE HISTORY AVAILABLE": { zh: "有保养记录", vi: "Có lịch sử bảo dưỡng" },
+  "NO SERVICE HISTORY": { zh: "无保养记录", vi: "Không có lịch sử bảo dưỡng" },
+  "PRIVATE SELLER": { zh: "私人卖家", vi: "Người bán tư nhân" },
+  "DEALER": { zh: "车商", vi: "Đại lý" }
+};
+
+export function translateSpecValue(lang: Lang, value: string | number | null | undefined): string {
+  const raw = String(value ?? "").trim();
+  if (!raw || lang === "en") return raw;
+  const keyMatch = raw.toUpperCase().match(/^(\d+)\s*KEYS?$/);
+  if (keyMatch) return lang === "zh" ? `${keyMatch[1]} 把钥匙` : `${keyMatch[1]} chìa khóa`;
+  return SPEC_VALUES[raw.toUpperCase()]?.[lang] ?? raw;
 }

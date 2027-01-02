@@ -12,6 +12,7 @@ import { ConditionSummaryPreview } from "@/components/vehicles/condition-summary
 import { ImageWatermark } from "@/components/vehicles/image-watermark";
 import { SellerVehicleStatusBadge } from "@/components/vehicles/seller-vehicle-status-badge";
 import { PublicVehicleImage } from "@/components/vehicles/public-vehicle-image";
+import { getDict, normalizeLang, translateSpecValue, LANG_COOKIE, type Lang } from "@/lib/i18n";
 
 export function VehicleCard({ vehicle, compact = false, showOfferActions = false }: { vehicle: Vehicle; compact?: boolean; showOfferActions?: boolean }) {
   const router = useRouter();
@@ -20,6 +21,12 @@ export function VehicleCard({ vehicle, compact = false, showOfferActions = false
   const [dealerOfferOpen, setDealerOfferOpen] = useState(false);
   const [photoActionsOpen, setPhotoActionsOpen] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [lang, setLang] = useState<Lang>("en");
+  const t = getDict(lang);
+  useEffect(() => {
+    const match = document.cookie.match(new RegExp(`(?:^|; )${LANG_COOKIE}=([^;]*)`));
+    setLang(normalizeLang(match ? decodeURIComponent(match[1]) : null));
+  }, []);
   const photoRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -107,14 +114,14 @@ export function VehicleCard({ vehicle, compact = false, showOfferActions = false
                   onClick={(event) => event.stopPropagation()}
                   className="flex min-h-11 items-center justify-center rounded-full border border-white/35 bg-white/[0.18] px-5 py-3 text-sm font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-white/[0.3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  View listing
+                  {t.viewListing}
                 </Link>
                 <Link
                   href={privateOfferHref}
                   onClick={(event) => event.stopPropagation()}
                   className="flex min-h-11 items-center justify-center rounded-full border border-white/35 bg-white/[0.18] px-5 py-3 text-sm font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-white/[0.3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  Private offer
+                  {t.privateOffer}
                 </Link>
                 <button
                   type="button"
@@ -125,7 +132,7 @@ export function VehicleCard({ vehicle, compact = false, showOfferActions = false
                   }}
                   className="flex min-h-11 items-center justify-center rounded-full border border-white/35 bg-white/[0.18] px-5 py-3 text-sm font-semibold text-white shadow-sm backdrop-blur-md transition hover:bg-white/[0.3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  Dealer offer
+                  {t.dealerOffer}
                 </button>
               </div>
             </div>
@@ -148,8 +155,8 @@ export function VehicleCard({ vehicle, compact = false, showOfferActions = false
             </div>
             <div className={compact ? "flex flex-wrap gap-x-2.5 gap-y-1 text-[10px] uppercase tracking-[0.11em] text-ink/58" : "flex flex-wrap gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.12em] text-ink/58"}>
               <span>{vehicle.mileage.toLocaleString()} km</span>
-              <span>{vehicle.transmission}</span>
-              <span>{vehicle.fuelType}</span>
+              <span>{translateSpecValue(lang, vehicle.transmission)}</span>
+              <span>{translateSpecValue(lang, vehicle.fuelType)}</span>
               <span>{getPublicVehicleLocation(vehicle)}</span>
             </div>
             <ConditionSummaryPreview vehicle={vehicle} compact={compact} />
@@ -193,8 +200,8 @@ export function VehicleCard({ vehicle, compact = false, showOfferActions = false
         </div>
         <div className={compact ? "flex flex-wrap gap-x-2.5 gap-y-1 text-[10px] uppercase tracking-[0.11em] text-ink/58" : "flex flex-wrap gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.12em] text-ink/58"}>
           <span>{vehicle.mileage.toLocaleString()} km</span>
-          <span>{vehicle.transmission}</span>
-          <span>{vehicle.fuelType}</span>
+          <span>{translateSpecValue(lang, vehicle.transmission)}</span>
+          <span>{translateSpecValue(lang, vehicle.fuelType)}</span>
           <span>{getPublicVehicleLocation(vehicle)}</span>
         </div>
         <ConditionSummaryPreview vehicle={vehicle} compact={compact} />

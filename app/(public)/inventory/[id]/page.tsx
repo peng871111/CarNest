@@ -6,7 +6,7 @@ import ReactDOM from "react-dom";
 import { getSellerTrustInfo, listPublishedVehicles } from "@/lib/data";
 import { getPublicVehicleById } from "@/lib/public-vehicle-data-server";
 import { formatCalendarDate, formatCurrency, formatMonthYear, getVehicleDisplayReference } from "@/lib/utils";
-import { getListingLabel, getVehicleDetailImage, getVehicleGallery, getVehicleGalleryThumbnails } from "@/lib/permissions";
+import { getVehicleDetailImage, getVehicleGallery, getVehicleGalleryThumbnails } from "@/lib/permissions";
 import { buildAbsoluteUrl, extractVehicleIdFromSlug, getVehiclePath, getVehicleSeoDescription, getVehicleSeoTitle, getVehicleSlug } from "@/lib/seo";
 import { VehicleViewTracker } from "@/components/analytics/vehicle-view-tracker";
 import { ListingBadge } from "@/components/vehicles/listing-badge";
@@ -19,6 +19,8 @@ import { VehicleReportAccess } from "@/components/vehicles/vehicle-report-access
 import { SaveVehicleButton } from "@/components/vehicles/save-vehicle-button";
 import { TakeActionPanel } from "@/components/vehicles/take-action-panel";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
+import { translateSpecValue } from "@/lib/i18n";
+import { getServerDict } from "@/lib/i18n-server";
 
 export const dynamic = "force-dynamic";
 
@@ -114,6 +116,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
     permanentRedirect(getVehiclePath(vehicle));
   }
 
+  const { lang, t } = await getServerDict();
   const sellerTrust = await getSellerTrustInfo(vehicle.ownerUid);
   const vehicleImages = getVehicleGallery(vehicle);
   const vehicleThumbnails = getVehicleGalleryThumbnails(vehicle);
@@ -133,33 +136,33 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
     .slice(0, 3);
   const trustSignals =
     vehicle.listingType === "warehouse"
-      ? ["Stored at CarNest warehouse", "Inspection available", "Better presented vehicle"]
-      : ["Private seller", "Seller-managed vehicle"];
+      ? [t.trustWarehouse, t.trustInspection, t.trustPresented]
+      : [t.trustPrivateSeller, t.trustSellerManaged];
   const locationSummary = vehicle.sellerLocationSuburb || vehicle.sellerLocationState || "Australia";
   const summaryFields = [
-    ["Current listing mode", getListingLabel(vehicle.listingType)],
-    ["Year", String(vehicle.year)],
-    ["Make", vehicle.make],
-    ["Model", vehicle.model],
-    ["Variant", vehicle.variant],
-    ["Price", formatCurrency(vehicle.price)],
-    ["Mileage", `${vehicle.mileage.toLocaleString()} km`]
+    [t.specListingMode, vehicle.listingType === "warehouse" ? t.warehouseVehicle : t.onlineListing],
+    [t.specYear, String(vehicle.year)],
+    [t.specMake, vehicle.make],
+    [t.specModel, vehicle.model],
+    [t.specVariant, vehicle.variant],
+    [t.specPrice, formatCurrency(vehicle.price)],
+    [t.specMileage, `${vehicle.mileage.toLocaleString()} km`]
   ];
   const listingDetails = [
-    ["Registration", vehicle.rego],
-    ["VIN", vehicle.vin],
-    ["Transmission", vehicle.transmission],
-    ["Fuel type", vehicle.fuelType],
-    ["Drivetrain", vehicle.drivetrain],
-    ["Body type", vehicle.bodyType],
-    ["Colour", vehicle.colour],
-    ["Service history", vehicle.serviceHistory],
-    ["Keys", vehicle.keyCount],
-    ["Rego expiry", vehicle.regoExpiry ? formatCalendarDate(vehicle.regoExpiry) : ""],
-    ["Seller suburb", vehicle.sellerLocationSuburb ?? ""],
-    ["Postcode", vehicle.sellerLocationPostcode ?? ""],
-    ["Seller state", vehicle.sellerLocationState ?? ""],
-    ["Vehicle ID", getVehicleDisplayReference(vehicle)]
+    [t.specRegistration, vehicle.rego],
+    [t.specVin, vehicle.vin],
+    [t.specTransmission, translateSpecValue(lang, vehicle.transmission)],
+    [t.specFuel, translateSpecValue(lang, vehicle.fuelType)],
+    [t.specDrivetrain, translateSpecValue(lang, vehicle.drivetrain)],
+    [t.specBody, translateSpecValue(lang, vehicle.bodyType)],
+    [t.specColour, translateSpecValue(lang, vehicle.colour)],
+    [t.specServiceHistory, translateSpecValue(lang, vehicle.serviceHistory)],
+    [t.specKeys, translateSpecValue(lang, vehicle.keyCount)],
+    [t.specRegoExpiry, vehicle.regoExpiry ? formatCalendarDate(vehicle.regoExpiry) : ""],
+    [t.specSellerSuburb, vehicle.sellerLocationSuburb ?? ""],
+    [t.specPostcode, vehicle.sellerLocationPostcode ?? ""],
+    [t.specSellerState, vehicle.sellerLocationState ?? ""],
+    [t.specVehicleId, getVehicleDisplayReference(vehicle)]
   ].filter(([, value]) => Boolean(value));
   const publicLocation = vehicle.sellerLocationSuburb || vehicle.sellerLocationState || "";
   const vehicleVideoTitle = [vehicle.year, vehicle.make, vehicle.model, vehicle.variant].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
@@ -175,14 +178,14 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
       </h1>
       <p className="mt-2 text-lg text-ink/60">{vehicle.variant}</p>
       <p className="mt-3 text-sm leading-6 text-ink/52">
-        Private sale
+        {t.privateSale}
         <br />
-        CarNest helps arrange the inspection and enquiries
+        {t.privateSaleLine1}
         <br />
-        You deal directly with the owner if you proceed
+        {t.privateSaleLine2}
       </p>
       <div className="mt-6">
-        <p className="text-xs uppercase tracking-[0.22em] text-ink/45">Asking price</p>
+        <p className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.askingPrice}</p>
         <p className="mt-2 text-3xl font-semibold text-ink">{formatCurrency(vehicle.price)}</p>
       </div>
       <VehicleReportAccess
@@ -193,7 +196,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
         compact
       />
       <div className="mt-6">
-        <ListingSummary vehicle={vehicle} />
+        <ListingSummary vehicle={vehicle} lang={lang} />
       </div>
     </div>
   );
@@ -247,7 +250,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link href="/inventory" className="inline-flex text-sm font-medium text-ink/55 transition hover:text-bronze">
-              ← Back to inventory
+              ← {t.backToInventory}
             </Link>
             {vehicleVideoUrl ? (
               <a
@@ -285,7 +288,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
             </div>
           </div>
           <div className="rounded-[28px] border border-black/5 bg-white p-6 shadow-panel">
-            <p className="text-xs uppercase tracking-[0.25em] text-bronze">Listing details</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-bronze">{t.listingDetails}</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {listingDetails.map(([label, value]) => (
                 <div key={label}>
@@ -296,11 +299,11 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
             </div>
           </div>
           <div className="rounded-[28px] border border-black/5 bg-white p-6 shadow-panel">
-            <p className="text-xs uppercase tracking-[0.25em] text-bronze">Seller and management status</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-bronze">{t.sellerMgmtStatus}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {vehicle.sellerStatus === "UNDER_OFFER" ? <SellerVehicleStatusBadge status={vehicle.sellerStatus} /> : null}
               <span className="rounded-full border border-black/10 bg-shell px-3 py-2 text-xs font-medium text-ink/72">
-                {vehicle.listingType === "warehouse" ? "Warehouse managed" : "Private seller-managed"}
+                {vehicle.listingType === "warehouse" ? t.warehouseManaged : t.privateSellerManaged}
               </span>
               {trustSignals.map((signal) => (
                 <span
@@ -313,37 +316,37 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
             </div>
           </div>
           <div className="rounded-[28px] border border-black/5 bg-white p-6 shadow-panel">
-            <h2 className="text-xl font-semibold text-ink">Description</h2>
+            <h2 className="text-xl font-semibold text-ink">{t.descriptionHeading}</h2>
             <p className="mt-4 whitespace-pre-line text-ink/70">{vehicle.description}</p>
           </div>
           {isCarnestManaged ? (
             <div className="rounded-[28px] border border-black/5 bg-white p-6 shadow-panel">
-              <p className="text-xs uppercase tracking-[0.25em] text-bronze">Management Status</p>
-              <h2 className="mt-2 text-2xl font-semibold text-ink">CarNest Managed Vehicle</h2>
+              <p className="text-xs uppercase tracking-[0.25em] text-bronze">{t.managementStatus}</p>
+              <h2 className="mt-2 text-2xl font-semibold text-ink">{t.carnestManagedVehicle}</h2>
               <p className="mt-5 text-sm leading-6 text-ink/65">
-                This vehicle is managed through CarNest&apos;s vehicle presentation and enquiry workflow.
+                {t.carnestManagedText}
               </p>
             </div>
           ) : (
             <div className="rounded-[28px] border border-black/5 bg-white p-6 shadow-panel">
-              <p className="text-xs uppercase tracking-[0.25em] text-bronze">Seller trust</p>
-              <h2 className="mt-2 text-2xl font-semibold text-ink">Seller information</h2>
+              <p className="text-xs uppercase tracking-[0.25em] text-bronze">{t.sellerTrust}</p>
+              <h2 className="mt-2 text-2xl font-semibold text-ink">{t.sellerInfo}</h2>
               <div className="mt-5 grid gap-4 md:grid-cols-3">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.22em] text-ink/45">Seller type</p>
-                  <p className="mt-2 text-base text-ink">{sellerTrust.sellerType}</p>
+                  <p className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.sellerType}</p>
+                  <p className="mt-2 text-base text-ink">{translateSpecValue(lang, sellerTrust.sellerType)}</p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-[0.22em] text-ink/45">Member since</p>
+                  <p className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.memberSince}</p>
                   <p className="mt-2 text-base text-ink">{formatMonthYear(sellerTrust.memberSince)}</p>
                 </div>
                 <div>
-                  <p className="text-xs uppercase tracking-[0.22em] text-ink/45">Vehicles sold through CarNest</p>
+                  <p className="text-xs uppercase tracking-[0.22em] text-ink/45">{t.vehiclesSoldThrough}</p>
                   <p className="mt-2 text-base text-ink">{sellerTrust.vehiclesSoldCount}</p>
                 </div>
               </div>
               <p className="mt-5 text-sm leading-6 text-ink/65">
-                Seller contact details stay private. Communication and inspection coordination remain managed through the platform workflow in {locationSummary}.
+                {t.sellerPrivacy} {locationSummary}.
               </p>
             </div>
           )}
@@ -355,21 +358,16 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
           <SaveVehicleButton vehicleId={vehicle.id} />
           <TakeActionPanel vehicle={vehicle} />
           <p className="px-2 text-xs leading-5 text-ink/50">
-            No pressure — we help arrange the inspection
+            {t.noPressure}
           </p>
           <FinanceCalculator defaultVehiclePrice={vehicle.price} />
         </aside>
       </div>
 
       <section className="mt-16 rounded-[28px] border border-black/5 bg-white p-6 shadow-panel">
-        <p className="text-xs uppercase tracking-[0.25em] text-bronze">Why CarNest?</p>
+        <p className="text-xs uppercase tracking-[0.25em] text-bronze">{t.whyCarnest}</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {[
-            "Private sale — no dealer involvement",
-            "We help organise inspections to save your time",
-            "All offers go directly to the owner",
-            "No hidden fees"
-          ].map((item) => (
+          {[t.why1, t.why2, t.why3, t.why4].map((item) => (
             <p key={item} className="text-sm leading-6 text-ink/72">
               <span className="mr-2 text-ink/72">✔</span>
               {item}
@@ -382,11 +380,11 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
         <section className="mt-16">
           <div className="mb-6 flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm uppercase tracking-[0.3em] text-bronze">More vehicles to explore</p>
-              <h2 className="mt-2 text-3xl font-semibold text-ink">Continue browsing similar cars</h2>
+              <p className="text-sm uppercase tracking-[0.3em] text-bronze">{t.moreKicker}</p>
+              <h2 className="mt-2 text-3xl font-semibold text-ink">{t.moreTitle}</h2>
             </div>
             <Link href="/inventory" className="text-sm font-medium text-ink/65 transition hover:text-bronze">
-              Browse all vehicles
+              {t.browseAllVehicles}
             </Link>
           </div>
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
