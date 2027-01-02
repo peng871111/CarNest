@@ -6,24 +6,20 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { NAV_LINKS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { DICTIONARIES, LANGS, LANG_COOKIE, normalizeLang, type Lang } from "@/lib/i18n";
+import { LANGS, type Lang } from "@/lib/i18n";
+import { useLang } from "@/lib/use-lang";
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { appUser, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [lang, setLang] = useState<Lang>("en");
-  const t = DICTIONARIES[lang];
+  const { lang, t, setLang } = useLang();
   const navLabel = (href: string, fallback: string) =>
     ({ "/": t.navHome, "/inventory": t.navBrowse, "/sold": t.navSold, "/community": t.navCommunity, "/sell": t.navSell, "/about": t.navAbout, "/how-it-works": t.navHow, "/faq": t.navFaq, "/contact": t.navContact } as Record<string,string>)[href] ?? fallback;
-  useEffect(() => {
-    const cookie = document.cookie.split("; ").find((row) => row.startsWith(`${LANG_COOKIE}=`))?.split("=")[1];
-    setLang(normalizeLang(cookie ?? window.localStorage.getItem(LANG_COOKIE)));
-  }, []);
   const switchLang = (next: Lang) => {
+    // setLang updates cookie/localStorage and notifies every useLang()
+    // subscriber instantly; router.refresh re-renders server components.
     setLang(next);
-    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-    window.localStorage.setItem(LANG_COOKIE, next);
     router.refresh();
   };
   const languageSwitcher = (
