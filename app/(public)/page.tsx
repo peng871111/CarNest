@@ -8,6 +8,7 @@ import { getPublicVehicleLocation, getVehicleImage } from "@/lib/permissions";
 import { buildAbsoluteUrl, getVehiclePath } from "@/lib/seo";
 import { formatCurrency } from "@/lib/utils";
 import { getServerDict } from "@/lib/i18n-server";
+import { translateSpecValue } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -80,7 +81,7 @@ function Stars() {
 }
 
 export default async function HomePage() {
-  const { t } = await getServerDict();
+  const { lang, t } = await getServerDict();
   const QUICK_CHIPS = [
     { label: t.chipAll, href: "/inventory" },
     { label: t.chipSuv, href: "/inventory" },
@@ -234,7 +235,7 @@ export default async function HomePage() {
                     {vehicle.year} {vehicle.make} {vehicle.model}
                   </h3>
                   <p className="mt-1 text-sm text-ink/55">
-                    {vehicle.mileage.toLocaleString()} km · {getPublicVehicleLocation(vehicle)}
+                    {vehicle.mileage.toLocaleString()} km · {translateSpecValue(lang, getPublicVehicleLocation(vehicle))}
                   </p>
                   <p className="mt-3 text-2xl font-semibold tracking-[-0.02em]">{formatCurrency(vehicle.price)}</p>
                 </div>

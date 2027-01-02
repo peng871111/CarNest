@@ -153,7 +153,7 @@ export function VehicleCard({ vehicle, compact = false, showOfferActions = false
               <span>{vehicle.mileage.toLocaleString()} km</span>
               <span>{translateSpecValue(lang, vehicle.transmission)}</span>
               <span>{translateSpecValue(lang, vehicle.fuelType)}</span>
-              <span>{getPublicVehicleLocation(vehicle)}</span>
+              <span>{translateSpecValue(lang, getPublicVehicleLocation(vehicle))}</span>
             </div>
             <ConditionSummaryPreview vehicle={vehicle} compact={compact} />
           </div>
@@ -198,7 +198,7 @@ export function VehicleCard({ vehicle, compact = false, showOfferActions = false
           <span>{vehicle.mileage.toLocaleString()} km</span>
           <span>{translateSpecValue(lang, vehicle.transmission)}</span>
           <span>{translateSpecValue(lang, vehicle.fuelType)}</span>
-          <span>{getPublicVehicleLocation(vehicle)}</span>
+          <span>{translateSpecValue(lang, getPublicVehicleLocation(vehicle))}</span>
         </div>
         <ConditionSummaryPreview vehicle={vehicle} compact={compact} />
       </div>
