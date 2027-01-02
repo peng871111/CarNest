@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "CarNest | {t.heroTitle}"
+    absolute: "CarNest | Buy and sell cars with confidence"
   },
   description:
     "Helping sellers save time and buyers find cars they can trust. Browse quality vehicles, make offers, and request inspections on CarNest.",
@@ -117,7 +117,7 @@ export default async function HomePage() {
               {t.heroKicker}
             </p>
             <h1 className="mt-5 text-5xl font-semibold leading-[1.02] tracking-[-0.03em] md:text-6xl">
-              Buy and sell cars with confidence
+            {t.heroTitle}
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-ink/65">
               {t.heroSub}
