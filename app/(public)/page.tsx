@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { Metadata } from "next";
 import { CommunityHomepageSection } from "@/components/community/community-homepage-section";
-import { SoldHeroCollage } from "@/components/marketing/sold-hero-collage";
 import { ImageWatermark } from "@/components/vehicles/image-watermark";
 import { PublicVehicleImage } from "@/components/vehicles/public-vehicle-image";
 import { getPublicSoldVehicles, listPublishedVehicles } from "@/lib/data";
-import { getVehicleImage } from "@/lib/permissions";
-import { buildAbsoluteUrl } from "@/lib/seo";
+import { getPublicVehicleLocation, getVehicleImage } from "@/lib/permissions";
+import { buildAbsoluteUrl, getVehiclePath } from "@/lib/seo";
 import { formatCurrency } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -36,83 +35,71 @@ export const metadata: Metadata = {
   }
 };
 
+const QUICK_CHIPS = [
+  { label: "All cars", href: "/inventory" },
+  { label: "SUVs", href: "/inventory" },
+  { label: "Electric & hybrid", href: "/inventory" },
+  { label: "Under $40,000", href: "/inventory" },
+  { label: "Recently sold", href: "/sold" }
+] as const;
+
 const TRUST_FEATURES = [
+  "CarNest Verified",
+  "Vehicle Condition Summary",
+  "Direct Owner Transactions",
+  "No Hidden Costs"
+] as const;
+
+// Real Google reviews for CarNest, fetched 2 Jan 2027. Short quotes only.
+// Business address is intentionally not shown anywhere in this section.
+const GOOGLE_REVIEWS_URL = "https://www.google.com/search?q=CarNest+Pty+Ltd+reviews";
+const GOOGLE_REVIEWS = [
   {
-    title: "Vehicle Condition Summary",
-    icon: "inspection"
+    name: "Sean Petrie",
+    quote: "Leon was nothing but exceptional throughout the entire process."
   },
   {
-    title: "Direct Owner Transactions",
-    icon: "handshake"
+    name: "Mike Day",
+    quote: "Highly recommend Leon from Carnest!"
   },
   {
-    title: "No Hidden Costs",
-    icon: "dollar"
+    name: "Jia Liu",
+    quote: "Our first time buying a car from another state. Carnest really stepped up to help us out."
+  },
+  {
+    name: "Chao Liang",
+    quote: "We sold our Mazda CX-5 at Carnest, and we couldn't be more pleased with the entire experience."
+  },
+  {
+    name: "Jenny Zhou",
+    quote: "We sold our LC300 on Carnest. It took only two weeks, and we got a great result!"
+  },
+  {
+    name: "Kate He",
+    quote: "The car storage service is top-notch. Two months later my car was clean and shiny when I picked it up."
+  },
+  {
+    name: "Christine Savvy",
+    quote: "I had an absolutely fantastic experience dealing with Leon at Carnest."
   }
 ] as const;
 
-const HERO_TRUST_FEATURES = [
-  { label: "CarNest Verified", icon: "shield" },
-  { label: "Vehicle Condition Summary", icon: "inspection" },
-  { label: "Direct Owner Transactions", icon: "handshake" }
-] as const;
-
-function FeatureIcon({ kind, className = "h-5 w-5" }: { kind: string; className?: string }) {
-  if (kind === "shield") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className}>
-        <path d="M12 3 5.5 5.6v5.7c0 4.4 2.7 8.3 6.5 9.7 3.8-1.4 6.5-5.3 6.5-9.7V5.6L12 3Z" />
-        <path d="m9.2 12 1.8 1.8 4-4.3" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    );
-  }
-
-  if (kind === "inspection") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className}>
-        <path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H14" />
-        <path d="M8 8.5h6M8 12h4" strokeLinecap="round" />
-        <path d="m16.5 15.5 1.8 1.8 3.2-3.2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="17.5" cy="16.5" r="4.5" />
-      </svg>
-    );
-  }
-
-  if (kind === "handshake") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className}>
-        <path d="M7.5 13.5 10 11a2.5 2.5 0 0 1 3.5 0l.5.5a2.5 2.5 0 0 0 3.5 0l1.5-1.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="m3.5 11 3-3a2.6 2.6 0 0 1 3.7 0l1.3 1.3M20.5 13l-3 3a2.6 2.6 0 0 1-3.7 0L12.5 14.7" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M2.5 10.5 5 8m14 8 2.5-2.5" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  if (kind === "dollar") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className}>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M14.5 9.2c0-1.2-1-2.2-2.5-2.2-1.4 0-2.5.9-2.5 2.1 0 1.1.8 1.8 2.4 2.2 1.7.4 2.6 1 2.6 2.3 0 1.3-1.2 2.2-2.8 2.2-1.7 0-2.8-.9-2.9-2.3" strokeLinecap="round" />
-        <path d="M12 5.8v12.4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
+function Stars() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v5l3 2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <span aria-label="5 out of 5 stars" className="tracking-[0.18em] text-[#A98455]">
+      ★★★★★
+    </span>
   );
 }
 
 export default async function HomePage() {
   const { vehicles: soldVehicles } = await getPublicSoldVehicles();
   const { vehicles: recentVehicles } = await listPublishedVehicles();
-  const recentHeroVehicles = recentVehicles.slice(0, 3);
-  const featuredVehicles = [...soldVehicles]
+  const featuredVehicles = recentVehicles.slice(0, 6);
+  const recentlySold = [...soldVehicles]
     .sort((left, right) => (right.soldAt ?? right.updatedAt ?? right.createdAt ?? "").localeCompare(left.soldAt ?? left.updatedAt ?? left.createdAt ?? ""))
-    .slice(0, 5);
+    .slice(0, 4);
+  const heroVehicle = featuredVehicles[0] ?? recentlySold[0];
   const organizationStructuredData = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -121,184 +108,249 @@ export default async function HomePage() {
   };
 
   return (
-    <main className="-mx-6 -mt-10 overflow-hidden bg-[#040404] text-white">
+    <main className="-mx-6 -mt-10 overflow-hidden bg-white text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationStructuredData) }}
       />
 
-      <section className="relative isolate left-1/2 right-1/2 w-screen -translate-x-1/2 overflow-hidden border-b border-[#C6A87D]/10 bg-[#040404]">
-        <SoldHeroCollage vehicles={soldVehicles} />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_58%_42%,rgba(198,168,125,0.22),transparent_20%),radial-gradient(circle_at_62%_50%,rgba(198,168,125,0.12),transparent_34%),linear-gradient(90deg,rgba(2,2,2,0.96)_0%,rgba(2,2,2,0.88)_24%,rgba(2,2,2,0.55)_48%,rgba(2,2,2,0.22)_72%,rgba(2,2,2,0.24)_100%),linear-gradient(180deg,rgba(2,2,2,0.34)_0%,rgba(2,2,2,0.5)_18%,rgba(2,2,2,0.78)_58%,rgba(2,2,2,0.98)_100%)]" />
-        <div className="absolute inset-0 opacity-50 [background-image:radial-gradient(circle_at_center,rgba(198,168,125,0.18)_0,transparent_44%),repeating-radial-gradient(circle_at_60%_45%,rgba(198,168,125,0.12)_0,rgba(198,168,125,0.12)_2px,transparent_2px,transparent_34px)]" />
-        <div className="relative mx-auto flex min-h-[40rem] max-w-7xl items-center px-6 pb-10 pt-16 md:min-h-[44rem] md:pb-12 md:pt-14">
-          <div className="grid w-full items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)] xl:gap-16">
-            <div className="relative">
-              <div className="absolute inset-0 rounded-[36px] bg-[linear-gradient(180deg,rgba(12,12,12,0.78),rgba(12,12,12,0.5))] blur-3xl" />
-              <div className="relative max-w-3xl rounded-[36px] border border-white/8 bg-[linear-gradient(180deg,rgba(13,13,13,0.78),rgba(13,13,13,0.54))] px-6 py-8 shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-[10px] md:px-8 md:py-10">
-                <p className="text-sm uppercase tracking-[0.34em] text-[#D9B36A]">Australia&apos;s trusted car marketplace</p>
-                <h1 className="mt-5 max-w-3xl text-5xl font-semibold leading-[0.94] text-white md:text-7xl">
-                  Buy and sell cars
-                  <br />
-                  with <span className="text-[#D9B36A]">confidence</span>
-                </h1>
-                <p className="mt-6 max-w-2xl text-lg leading-8 text-white/72 md:text-[1.15rem]">
-                  Verified listings, independent inspections, and direct owner transactions.
-                </p>
-                <div className="mt-8 flex flex-wrap gap-4">
-                  <Link
-                    href="/inventory"
-                    className="rounded-2xl bg-[#D9B36A] px-8 py-4 text-base font-semibold text-[#141414] shadow-[0_18px_38px_rgba(217,179,106,0.26)] transition hover:-translate-y-0.5 hover:bg-[#e3bf78]"
-                  >
-                    Browse Cars
-                  </Link>
-                  <Link
-                    href="/sell"
-                    className="rounded-2xl border border-[#D9B36A]/55 bg-black/20 px-8 py-4 text-base font-semibold text-white transition hover:-translate-y-0.5 hover:border-[#D9B36A] hover:bg-white/5"
-                  >
-                    Sell Your Car
-                  </Link>
-                </div>
-                <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {HERO_TRUST_FEATURES.map((feature) => (
-                    <div
-                      key={feature.label}
-                      className="flex items-center gap-3 rounded-2xl border border-white/8 bg-black/24 px-4 py-3 text-sm text-white/88"
-                    >
-                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D9B36A]/40 bg-[#D9B36A]/10 text-[#D9B36A]">
-                        <FeatureIcon kind={feature.icon} className="h-4.5 w-4.5" />
-                      </span>
-                      <span className="font-medium text-white">{feature.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+      <section className="relative left-1/2 right-1/2 w-screen -translate-x-1/2 bg-[#F8F6F1]">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 pb-14 pt-14 md:pt-20 lg:grid-cols-2">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">
+              Melbourne&apos;s trusted car marketplace
+            </p>
+            <h1 className="mt-5 text-5xl font-semibold leading-[1.02] tracking-[-0.03em] md:text-6xl">
+              Buy and sell cars with confidence
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-ink/65">
+              Verified listings, condition summaries and direct owner transactions. No fuss, no hidden costs.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/inventory"
+                className="rounded-full bg-ink px-8 py-4 text-base font-semibold text-white transition hover:-translate-y-0.5 hover:bg-black"
+              >
+                Browse cars
+              </Link>
+              <Link
+                href="/sell"
+                className="rounded-full border border-ink/20 bg-white px-8 py-4 text-base font-semibold text-ink transition hover:-translate-y-0.5 hover:border-bronze hover:text-bronze"
+              >
+                Sell your car
+              </Link>
             </div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {QUICK_CHIPS.map((chip) => (
+                <Link
+                  key={chip.label}
+                  href={chip.href}
+                  className="rounded-full border border-ink/10 bg-white px-4 py-2 text-sm text-ink/70 transition hover:border-bronze hover:text-bronze"
+                >
+                  {chip.label}
+                </Link>
+              ))}
+            </div>
+            <a
+              href={GOOGLE_REVIEWS_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-ink/70 transition hover:text-bronze"
+            >
+              <Stars />
+              <span>
+                <strong className="text-ink">5.0 on Google</strong> · 52 reviews
+              </span>
+            </a>
+          </div>
 
-            <div className="hidden lg:flex lg:flex-col lg:gap-4">
-              {recentHeroVehicles.length ? (
-                <div className="rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,rgba(14,14,14,0.82),rgba(14,14,14,0.68))] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.35)] backdrop-blur-[10px]">
-                  <p className="text-[11px] uppercase tracking-[0.28em] text-[#D9B36A]">Recently Added</p>
-                  <div className="mt-4 space-y-3">
-                    {recentHeroVehicles.map((vehicle) => (
-                      <Link
-                        key={vehicle.id}
-                        href={`/inventory/${vehicle.id}`}
-                        className="group flex items-center gap-3 rounded-[20px] border border-white/8 bg-black/28 p-2.5 transition hover:border-[#D9B36A]/35 hover:bg-black/38"
-                      >
-                        <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-[16px] border border-white/8 bg-black/30">
-                          <PublicVehicleImage
-                            src={getVehicleImage(vehicle)}
-                            alt={`${vehicle.year} ${vehicle.make} ${vehicle.model} recently added on CarNest`}
-                            loading="lazy"
-                            sizes="96px"
-                            className="object-cover object-center transition duration-300 group-hover:scale-[1.02]"
-                          />
-                          <ImageWatermark />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[10px] uppercase tracking-[0.24em] text-[#D9B36A]/88">New listing</p>
-                          <h2 className="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-white">
-                            {vehicle.year} {vehicle.make} {vehicle.model}
-                          </h2>
-                          <p className="mt-2 text-sm font-medium text-[#F0D296]">{formatCurrency(vehicle.price)}</p>
-                          <p className="mt-1 text-xs text-white/70">{vehicle.mileage.toLocaleString()} km</p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
+          {heroVehicle ? (
+            <Link
+              href={getVehiclePath(heroVehicle)}
+              className="group relative block overflow-hidden rounded-[28px] shadow-[0_24px_64px_rgba(10,15,20,0.16)]"
+            >
+              <div className="relative aspect-[4/3]">
+                <PublicVehicleImage
+                  src={getVehicleImage(heroVehicle)}
+                  alt={`${heroVehicle.year} ${heroVehicle.make} ${heroVehicle.model} on CarNest`}
+                  priority
+                  sizes="(max-width: 1023px) 100vw, 50vw"
+                  className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+                />
+                <ImageWatermark />
+              </div>
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-[linear-gradient(180deg,transparent,rgba(10,15,20,0.72))] p-6 text-white">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.24em] text-white/75">Featured listing</p>
+                  <p className="mt-1 text-xl font-semibold">
+                    {heroVehicle.year} {heroVehicle.make} {heroVehicle.model}
+                  </p>
                 </div>
-              ) : null}
-            </div>
+                <p className="text-2xl font-semibold">{formatCurrency(heroVehicle.price)}</p>
+              </div>
+            </Link>
+          ) : null}
+        </div>
+
+        <div className="border-y border-ink/5 bg-white">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-5">
+            {TRUST_FEATURES.map((feature) => (
+              <p key={feature} className="flex items-center gap-2 text-sm font-medium text-ink/75">
+                <span className="text-bronze">✓</span>
+                {feature}
+              </p>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="relative left-1/2 right-1/2 z-10 -mt-6 w-screen -translate-x-1/2 bg-[#040404] pb-20 md:-mt-8">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="rounded-[32px] border border-white/8 bg-[linear-gradient(180deg,rgba(15,15,15,0.92),rgba(10,10,10,0.92))] p-4 shadow-[0_24px_64px_rgba(0,0,0,0.34)] md:p-6">
-            <div className="grid gap-4 md:grid-cols-3">
-              {TRUST_FEATURES.map((feature) => (
-                <div
-                  key={feature.title}
-                  className="flex items-center gap-4 rounded-[24px] border border-white/7 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01))] px-4 py-5"
-                >
-                  <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#D9B36A]/45 bg-[#D9B36A]/10 text-[#D9B36A]">
-                    <FeatureIcon kind={feature.icon} className="h-5 w-5" />
-                  </span>
-                  <p className="text-base font-semibold text-white">{feature.title}</p>
-                </div>
-              ))}
+      <section className="relative left-1/2 right-1/2 w-screen -translate-x-1/2 bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-16">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">For sale now</p>
+              <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">Featured listings</h2>
             </div>
+            <Link href="/inventory" className="text-sm font-semibold text-bronze transition hover:text-ink">
+              View all cars →
+            </Link>
           </div>
 
-          <section className="mt-10">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="text-4xl font-semibold tracking-[-0.04em] text-white">Recent Sold Vehicles</h2>
-              </div>
-              <Link href="/sold" className="text-sm font-medium text-[#F0D296] transition hover:text-white">
-                View sold cars
-              </Link>
-            </div>
-
-            <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-              {featuredVehicles.map((vehicle) => (
-                <div
-                  key={vehicle.id}
-                  className="group overflow-hidden rounded-[24px] border border-white/8 bg-[linear-gradient(180deg,rgba(17,17,17,0.96),rgba(10,10,10,0.96))] shadow-[0_18px_42px_rgba(0,0,0,0.34)] transition hover:-translate-y-1 hover:border-[#D9B36A]/35"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-black/40">
-                    <PublicVehicleImage
-                      src={getVehicleImage(vehicle)}
-                      alt={`${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.variant} exterior photo on CarNest`.replace(/\s+/g, " ").trim()}
-                      loading="lazy"
-                      sizes="(max-width: 1279px) 50vw, 20vw"
-                      className="object-cover object-center transition duration-500 group-hover:scale-[1.04]"
-                    />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,rgba(0,0,0,0.1)_35%,rgba(0,0,0,0.55)_100%)]" />
-                    <ImageWatermark />
-                  </div>
-                  <div className="p-4">
-                    <h3 className="text-lg font-semibold text-white">
-                      {vehicle.year} {vehicle.make} {vehicle.model}
-                    </h3>
-                    <div className="mt-3 flex items-center justify-between gap-3 text-sm text-white/68">
-                      <span>{vehicle.mileage.toLocaleString()} km</span>
-                      {vehicle.vehicleReportAvailable ? (
-                        <span className="inline-flex items-center gap-2 text-[#D9B36A]">
-                          <FeatureIcon kind="shield" className="h-4 w-4" />
-                          Verified
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredVehicles.map((vehicle) => (
+              <Link
+                key={vehicle.id}
+                href={getVehiclePath(vehicle)}
+                className="group overflow-hidden rounded-[24px] border border-ink/5 bg-white shadow-[0_10px_36px_rgba(10,15,20,0.07)] transition hover:-translate-y-1 hover:shadow-[0_18px_48px_rgba(10,15,20,0.12)]"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#EAE4DB]">
+                  <PublicVehicleImage
+                    src={getVehicleImage(vehicle)}
+                    alt={`${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.variant} exterior photo on CarNest`.replace(/\s+/g, " ").trim()}
+                    loading="lazy"
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                    className="object-cover object-center transition duration-500 group-hover:scale-[1.04]"
+                  />
+                  <ImageWatermark />
                 </div>
-              ))}
-            </div>
-          </section>
+                <div className="p-5">
+                  <h3 className="text-lg font-semibold">
+                    {vehicle.year} {vehicle.make} {vehicle.model}
+                  </h3>
+                  <p className="mt-1 text-sm text-ink/55">
+                    {vehicle.mileage.toLocaleString()} km · {getPublicVehicleLocation(vehicle)}
+                  </p>
+                  <p className="mt-3 text-2xl font-semibold tracking-[-0.02em]">{formatCurrency(vehicle.price)}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
 
+          <div className="mt-20 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">Sold with CarNest</p>
+              <h2 className="mt-3 text-4xl font-semibold tracking-[-0.03em]">Recently sold</h2>
+            </div>
+            <Link href="/sold" className="text-sm font-semibold text-bronze transition hover:text-ink">
+              View sold cars →
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {recentlySold.map((vehicle) => (
+              <div
+                key={vehicle.id}
+                className="group overflow-hidden rounded-[24px] border border-ink/5 bg-white shadow-[0_10px_36px_rgba(10,15,20,0.07)]"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#EAE4DB]">
+                  <PublicVehicleImage
+                    src={getVehicleImage(vehicle)}
+                    alt={`${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.variant} sold on CarNest`.replace(/\s+/g, " ").trim()}
+                    loading="lazy"
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
+                    className="object-cover object-center transition duration-500 group-hover:scale-[1.04]"
+                  />
+                  <span className="absolute left-4 top-4 rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-white">
+                    Sold
+                  </span>
+                  <ImageWatermark />
+                </div>
+                <div className="p-5">
+                  <h3 className="text-base font-semibold">
+                    {vehicle.year} {vehicle.make} {vehicle.model}
+                  </h3>
+                  <p className="mt-1 text-sm text-ink/55">{vehicle.mileage.toLocaleString()} km</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="relative left-1/2 right-1/2 w-screen -translate-x-1/2 overflow-hidden bg-[#F8F6F1] py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-bronze">Google reviews</p>
+              <h2 className="mt-3 flex flex-wrap items-center gap-3 text-4xl font-semibold tracking-[-0.03em]">
+                5.0 <Stars />
+              </h2>
+              <p className="mt-2 text-ink/60">From 52 reviews on Google</p>
+            </div>
+            <a
+              href={GOOGLE_REVIEWS_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-semibold text-bronze transition hover:text-ink"
+            >
+              Read all reviews on Google →
+            </a>
+          </div>
+        </div>
+
+        <div className="reviews-marquee mt-10 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]">
+          <div className="reviews-marquee-track flex w-max gap-5 px-6">
+            {[...GOOGLE_REVIEWS, ...GOOGLE_REVIEWS].map((review, index) => (
+              <figure
+                key={`${review.name}-${index}`}
+                aria-hidden={index >= GOOGLE_REVIEWS.length}
+                className="w-[20rem] shrink-0 rounded-[24px] border border-ink/5 bg-white p-6 shadow-[0_10px_36px_rgba(10,15,20,0.06)]"
+              >
+                <Stars />
+                <blockquote className="mt-4 leading-7 text-ink/80">“{review.quote}”</blockquote>
+                <figcaption className="mt-5 flex items-center justify-between text-sm">
+                  <span className="font-semibold">{review.name}</span>
+                  <span className="text-ink/45">via Google</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="relative left-1/2 right-1/2 w-screen -translate-x-1/2 bg-white">
+        <div className="mx-auto max-w-7xl px-6 py-16">
           <CommunityHomepageSection />
 
-          <section className="mt-12 overflow-hidden rounded-[36px] border border-white/8 bg-[linear-gradient(90deg,rgba(14,14,14,0.98)_0%,rgba(14,14,14,0.95)_58%,rgba(10,10,10,0.72)_100%)] shadow-[0_28px_70px_rgba(0,0,0,0.34)]">
-            <div className="grid gap-8 px-6 py-8 md:grid-cols-[minmax(0,1.1fr)_auto] md:items-center md:px-10 md:py-12">
+          <section className="mt-16 overflow-hidden rounded-[32px] bg-ink text-white">
+            <div className="grid gap-8 px-6 py-10 md:grid-cols-[minmax(0,1.1fr)_auto] md:items-center md:px-12 md:py-14">
               <div>
-                <p className="text-sm uppercase tracking-[0.34em] text-[#D9B36A]">Ready to sell your car?</p>
-                <h2 className="mt-4 max-w-2xl text-4xl font-semibold tracking-[-0.04em] text-white md:text-5xl">
-                  List Your Car For Free Today
+                <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[#D8C4AA]">Ready to sell your car?</p>
+                <h2 className="mt-4 max-w-2xl text-4xl font-semibold tracking-[-0.03em] md:text-5xl">
+                  List your car for free today
                 </h2>
-                <p className="mt-4 max-w-xl text-base leading-7 text-white/66">
-                  Reach serious buyers with a premium listing experience built for trust, speed, and direct owner conversations.
+                <p className="mt-4 max-w-xl leading-7 text-white/65">
+                  Reach serious buyers with a listing experience built for trust, speed and direct owner conversations.
                 </p>
               </div>
               <div className="flex flex-col items-start gap-3 md:items-center">
                 <Link
                   href="/sell"
-                  className="rounded-2xl bg-[#D9B36A] px-8 py-4 text-base font-semibold text-[#141414] shadow-[0_18px_38px_rgba(217,179,106,0.26)] transition hover:-translate-y-0.5 hover:bg-[#e3bf78]"
+                  className="rounded-full bg-white px-8 py-4 text-base font-semibold text-ink transition hover:-translate-y-0.5"
                 >
-                  List My Car
+                  List my car
                 </Link>
-                <p className="text-sm text-white/54">Quick. Easy. Effective.</p>
+                <p className="text-sm text-white/55">Quick. Easy. Effective.</p>
               </div>
             </div>
           </section>
